@@ -1,0 +1,406 @@
+\documentclass[UTF8,fontset=fandol,12pt,a4paper]{ctexart}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage{amsmath,mathtools,amssymb,booktabs,array,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{152F46}
+\definecolor{sea}{HTML}{006960}
+\definecolor{mist}{HTML}{EAF5F2}
+\newcommand{\Title}{高斯整数上 Beal 方程本原解的完整分类}
+\hypersetup{colorlinks=true,linkcolor=sea,urlcolor=sea,pdftitle={\Title},pdfsubject={Gaussian integers, generalized Fermat equation, Lean 4}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.31}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}高斯整数上的 Beal 方程}
+\fancyhead[R]{\small\color{ink}本原解的分类}
+\fancyfoot[L]{\small\color{sea}形式化证明\quad Lean 4.36.0}
+\fancyfoot[R]{\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\G}{\mathbb Z[i]}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\parth}[2]{\clearpage\pdfbookmark[1]{#2}{part#1}{\Large\bfseries\color{sea}#1\quad\color{ink}#2\par}\medskip}
+\newcommand{\subh}[1]{\par\medskip{\bfseries\color{sea}#1}\quad}
+\newcommand{\src}[1]{{\small\texttt{#1}}}
+\newcommand{\panel}[1]{\par\medskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par\medskip}
+\newcommand{\proofdone}{\hfill$\square$}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{plain}
+\pdfbookmark[1]{\Title}{title}
+{\LARGE\bfseries\color{ink}\Title\par}
+{\large\color{sea}Helenius 反例的唯一性\hfill 2026 年 12 月 29 日\par}
+\medskip
+\subh{摘要}对非零、非单位的高斯整数底数和任意不小于三的整数指数，我们证明 Beal 方程的本原解恰有一个等价类。唯一的指数多重集是 $\{3,3,4\}$。若保留底数、指数及等式两边的位置，共有 24 个解。证明先约化指数，再按幂项的符号和次数分类。最后一个分支利用 Klein 形式，把 $(3,4,5)$ 的排除化为有界的二元三次型问题。完整证明已在 Lean 中形式化。
+\subh{1\quad 问题}记 $G=\G$，$N(s+ti)=s^2+t^2$。若没有高斯素数同时整除 $a,b,c$，称解为本原解。令 $\mathcal S$ 为满足下式的本原有序六元组 $(a,b,c\,;x,y,z)$ 的集合。
+\begin{equation}
+ a^x+b^y=c^z,\qquad a,b,c\in G,\quad N(a),N(b),N(c)\ge2,\quad x,y,z\in\Z_{\ge3}.
+\end{equation}
+Fred W. Helenius 给出的反例 [1] 为
+\[
+ (-2+i)^3+(-2-i)^3=(1+i)^4=-4.
+\]
+这一等式说明高斯整数上的直接推广不成立。剩下的问题是能否找到与它本质不同的反例。
+\panel{\textbf{定理 1（完整分类）}\quad 令 $u=-2+i$，$v=-2-i$，$W=\{1+i,1-i,-1+i,-1-i\}$。取 $(s,t)\in\{(u,v),(v,u)\}$ 及 $w\in W$。则 $\mathcal S$ 恰由以下三族组成。
+\begin{equation}
+\begin{aligned}
+ &(s,t,w\,;3,3,4),\\
+ &(-s,w,t\,;3,4,3),\\
+ &(w,-s,t\,;4,3,3).
+\end{aligned}
+\end{equation}
+在第 2 节定义的等价关系下，$\mathcal S$ 只有一个等价类。}
+\subh{证明的形式}本文给出全局推导和主要分支的数学论证。篇幅较大的下降、解析估计与有限计算以随附 Lean 工程中的定理为依据。附录列出全部解及复核方法。
+
+\parth{2}{本原性、对称性与指数约化}
+\subh{本原性}在式 (1) 中，若高斯素数整除任意两个底数，它就整除第三个幂，因而也整除第三个底数。由唯一分解，本原性等价于三个底数两两互素。这里的互素性在 $G$ 中判断。例如 $u,v$ 的范数都是 5，却不相伴，故两者互素。
+\subh{等价关系}在 $\mathcal S$ 上取由下列操作生成的最小等价关系，其中 $\ee\in G^\times=\{1,-1,i,-i\}$。
+\begin{equation}
+\begin{aligned}
+(a,b,c\,;x,y,z)&\longmapsto (b,a,c\,;y,x,z),\\
+(a,b,c\,;3,y,z)&\longmapsto (-a,c,b\,;3,z,y),\\
+(a,b,c\,;x,y,4)&\longmapsto (a,b,\ee c\,;x,y,4).
+\end{aligned}
+\end{equation}
+第二个操作来自 $(-a)^3+c^z=b^y$，第三个来自 $\ee^4=1$。三者都保持范数的多重集和本原性。复共轭及任意单独改变底数的单位因子均未列作额外生成元。
+\subh{引理 2（指数约化）}只需对每个指数都属于下列集合的六元组证明式 (2)。
+\[
+ \mathcal D=\{3,4\}\cup\{p\mid p\text{ 为素数且 }p\ge5\}.
+\]
+\textit{证明。}若 $3\mid n$ 就取 $d=3$，否则若 $4\mid n$ 就取 $d=4$。其余情形中 $n$ 的奇数部分大于 1 且不被 3 整除，取其任一素因子 $d$。写成 $n=md$，将 $a^n$ 改写为 $(a^m)^d$。三个位置各自执行该操作。正整数次幂保持素因子集合，且 $N(a^m)=N(a)^m\ge2$。
+若约化解属于式 (2)，每个新底数的范数都是 2 或 5，均为有理素数。由 $N(a)^m\in\{2,5\}$ 可知 $m=1$。三个位置都如此，故还原时不会产生新的合数指数解。\proofdone
+\subh{符号与排序}设约化后最大指数 $r\ge5$。若至少有两个奇指数，可将所有幂写到同一侧，必要时把等式整体乘以 $-1$ 以固定偶次项的符号，再把其余符号吸收到奇次底数中。两个四次幂出现时，必须分别处理
+\[
+ a^4+b^4=c^r,\qquad a^r+b^4=c^4 .
+\]
+排序仅用于证明不存在某种解。它不扩大式 (3) 中的等价关系。
+
+
+\begingroup\linespread{1.15}\selectfont
+\parth{3}{两个立方与一个四次幂}
+若约化指数均不超过 4，只有四个多重集。$\{3,3,3\}$ 与 $\{3,4,4\}$ 分别由 \src{Cubic.no\_333} 和 \src{Cubic.no\_344\_multiples} 排除，后者含四次幂分居两侧的情形。$\{4,4,4\}$ 由 \src{Quartic.no\_444} 排除。以下说明余下的一族为何只给出式 (2)。
+\subh{命题 3}若 $(a,b,c\,;3,3,4)\in\mathcal S$，则 $N(c)=2$ 且 $\{a,b\}=\{u,v\}$。
+\subh{四次型下降}取 $R=G[\omega]$，其中 $\omega^2+\omega+1=0$，记 $\rho=1+2\omega$。分解
+\[
+ (a+b)(a+\omega b)(a+\omega^2 b)=c^4.
+\]
+在 3 以外，任意两因子的公素因子将整除 $a,b$。将 3 上方的分歧因子和单位单独处理后，\src{Five.from\_solution} 导出五种情形。记 $T(r+s\omega)=s-2r$，$\nu$ 为 $R/G$ 的相对范数。对某个 $V\in R$，$h\in G$ 及下表某一列，有
+\begin{equation}
+ T(F_j V^4)=D_j h^4,\qquad N(c)=9^{[j\ge2]}N(\nu(V))N(h).
+\end{equation}
+\begin{center}
+\begin{tabular}{c@{\qquad}ccccc}
+\toprule
+$j$&0&1&2&3&4\\ \midrule
+$F_j$&$1$&$2+i\rho$&$\rho$&$\rho(-1-i-\omega)$&$\rho$\\
+$D_j$&$1$&$1$&$27$&$-27i$&$27i$\\ \bottomrule
+\end{tabular}
+\end{center}
+\src{Five.Row} 还要求 $3$ 与 $\nu(V)$ 互素，并要求由 $F_j V^4=r+s\omega$ 得到的 $s-r,-r$ 互素且范数均至少为 2。在这些条件下，\src{Five.only\_one} 强制 $j=1$。
+\subh{局部刚性}第 1 号情形的关键引理 \src{First.trace\_iff} 给出
+\[
+ T((2+i\rho)V^4)=h^4\quad\Longleftrightarrow\quad \exists r_0\in G,\quad V=r_0\ \land\ h^4=-4r_0^4 .
+\]
+其局部步骤取 $\pi=1+i$。在 \src{Fit.align} 的归一化下，两个模 $\pi$ 可逆的元素 $S,H$ 满足 $\pi^3\mid S-H$。若 $S-H$ 的阶恰为 $k\ge3$，则 \src{Fit.power} 给出 $\pi^{k+6}\mid S^4-H^4$，而 \src{exact\_gain} 甚至排除 $\pi^{k+5}$ 整除。这一矛盾给出刚性。
+此时 $r_0^4$ 整除 $s-r$ 与 $-r$，故 $r_0$ 是单位。式 (4) 给出 $N(c)=2$，于是 $c^4=-4$。令 $S=a+b$。由 $N(S)\mid16$ 及 $S^3\equiv-4\pmod{3}$，枚举得 $S=-4,2,-1$。由 $3S(a-b)^2=-16-S^3$，相应差的平方为 $-4,-4,5$。第二种给出不互素的 $1\pm i$，第三种要求 5 在 $G$ 中是平方，故只剩首种，解出 $u,v$。\proofdone
+
+\par\endgroup
+\parth{4}{大指数的穷尽分类}
+\subh{引理 4}若三个指数均在 $\mathcal D$ 中且最大者至少为 5，则不存在本原解满足式 (1)。\par
+按第 2 节排序。下表中的 $p,q,r$ 都表示至少为 5 的素数，按出现顺序非降，允许相等。编号是 \src{GBSpec.lean} 中 39 个命题的定义次序。每行最后一列指明相应的排除定理如何细分。
+\begin{center}\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+编号&指数排列&分支条件\\
+\midrule
+1--4&$(p,q,r)$&$p=5,\ q=5,7,\ge11$ \quad 或 \quad $p\ge7$\\
+5--6&$(4,4,r),\ (r,4,4)$&四次幂同侧或异侧\\
+7--10&$(4,q,r)$&$q=5,\ r=5,7,\ge11$ \quad 或 \quad $q\ge7$\\
+11--15&$(3,3,r)$&$r=5,7,11,13,\ge17$\\
+16--18&$(3,q,r),\ q\ge7$&$q=7,\ r=7,\ge11$ \quad 或 \quad $q\ge11$\\
+19&$(3,4,5)$&Klein 形式与三次型约化\\
+20--26&$(3,4,r),\ r\ge7$&$r=7$ 分两区，$11,13,17,19,\ge23$\\
+27&$(3,5,5)$&五次幂之差\\
+28--36&$(3,5,r)$&$r=7,11,13$，每个指数分三区\\
+37--39&$(3,5,r)$&$r=17,19,\ge23$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\subh{覆盖证明}若最小指数至少为 5，落在第一行。最小指数为 4 时，按四次幂出现一次或两次分流。最小指数为 3 时，第二个指数只有 $3,4,5,7$ 或至少 11 这五种可能。各行穷尽的依据是素数的次序。若某行的定理还要求范数上界，必须先从假设的解推出该界。第 6 节给出具体推导。
+\subh{从分题到排除定理}记 $\mathcal P$ 为这 39 个命题的合取。记 $\mathcal B$ 为所有排好序的上述方程都无解，含两种四次幂位置。形式化推导为
+\[
+ \underbrace{\texttt{VerifiedInputs}}_{\texttt{inputs}}
+ \ \land\ \mathcal P
+ \ \xRightarrow{\ \texttt{combine}\ }\ \mathcal B
+ \ \xRightarrow{\ \texttt{sufficesForAll}\ }\ \text{式 (2)}.
+\]
+\src{GBResources.lean} 已证明 \src{VerifiedInputs} 的各项。\src{GBBranches.lean} 实现第一个蕴含，\src{GBOrder.lean} 实现第二个蕴含，并调用引理 2 和小指数定理。第 5 至 8 节展开其中的代表性论证，第 9 节给出 $\mathcal P$ 的完整证明来源。
+
+
+\parth{5.1}{因式分解、谱界与同余筛}
+\subh{两个五次幂}以第 1 题 $a^5+b^5=c^r$ 为例。由 \src{FiveFivePrime} 所用的谱估计，三个幂的范数均小于 $2^{152}$。令 $S=a+b$，$P=ab$。则
+\[
+ c^r=SF,\qquad F=S^4-5PS^2+5P^2 .
+\]
+因 $(S,P)=1$，同时整除 $S,F$ 的素数只能在 5 上方。若 $\lambda\mid5$ 且 $\lambda\mid S$，则 $F$ 的最后一项恰被 $\lambda$ 整除一次，前两项至少被整除三次。利用 $5=(2+i)(2-i)$ 和奇数次幂在单位群上可逆，得到
+\begin{equation}
+ S=d^{r-1}w^r,\qquad F=d\,y^r,\qquad d\in\{1,2+i,2-i,5\}.
+\end{equation}
+由三角不等式，$N(S)\le4\max(N(a),N(b))<2^{33}$。当 $r\ge7$ 时，$N(w)^7<2^{33}$，故 $w$ 的两个坐标绝对值均不超过 5。对剩余的 $(d,w,r)$，\src{Twin.large} 所用的模筛迫使 $F=S^4$，从而 $P=S^2$。这与 $(S,P)=1$ 且 $P$ 非单位矛盾。若 $r=5$，对 $a,b,-c$ 的三个两两和都使用式 (5)，再由这三个和恢复两倍的底数。相应的有限排除见 \src{TwinTriTable} 与 \src{TwinCheck}。
+\subh{一个立方与两个大素数次幂}对第 18 题，设 $a^3+b^m=c^n$，$m,n$ 为至少 11 的素数。交换两项并对 $a$ 取负，可令 $U=N(b)^m\le V=N(c)^n$。\src{JoinedCase18.lean} 中的 \src{bound} 结合共线情形的整数归约与非共线情形的两条谱估计，得到
+\[
+ U<2^{82},\qquad V<2^{135},\qquad m<82,\quad n<135.
+\]
+取满足 $e^2\equiv-1\pmod\ell$ 的整数 $e$，则 $\phi_e(s+ti)=s+et\bmod\ell$ 是环同态。每一候选对必须满足
+\[
+ \phi_e(c)^n-\phi_e(b)^m\in\{t^3:t\in\Z/\ell\Z\}.
+\]
+例如模 13 可取 $e=5$，立方剩余为 $0,1,5,8,12$。联合多次投影后，\src{CubeLargePair} 的证书将幸存对限制为相同底数。非单位不能与自身互素。这里每次筛除都依据原方程的必要条件，故取交集不会漏解。
+
+\begingroup\linespread{1.16}\selectfont
+\parth{5.2}{两个立方与奇素数次幂}
+设 $a^3+b^3=c^r$。第 11 题 $r=5$ 由 \src{CubesFive} 中的五次域与二次域计算处理。这里说明第 12 至 15 题从因式分解进入有限检验的过程。
+\subh{分离因子}写 $S=a+b$，$F=a^2-ab+b^2=S^2-3ab$。若高斯素数同时整除 $S,F$，由本原性它只能与 3 相伴。若 $3\mid S$，则 $3\nmid ab$，故 $F$ 中 3 的重数恰为 1。令 $k=[3\mid S]$，将 $3^k$ 从 $F$ 转给 $S$。两因子互素且乘积是 $r$ 次幂，故存在互素的 $d,e\in G$ 满足
+\[
+ 3^k S=d^r,\qquad F=3^k e^r,\qquad (de)^r=c^r.
+\]
+利用 $4F=S^2+3(a-b)^2$，可得如下必要的平方条件。
+\[
+ (3^{k+1}(a-b))^2=12\cdot27^k e^r-3d^{2r}.
+\]
+\subh{范数界}下表给出各模块 \src{Height.lean} 中 \src{bounds} 所证的严格上界 $N(d)^r<2^\alpha$ 和 $N(e)^r<2^\beta$。
+\begin{center}\small
+\begin{tabular}{@{}ccrrl@{}}
+\toprule
+$r$&$k$&$\alpha$&$\beta$&模块\\
+\midrule
+$7$&$0,1$&82&154&\texttt{CubesSeven}\\
+$11$&$0$&122&248&\texttt{CubesEleven}\\
+$11$&$1$&115&240&\texttt{CubesEleven}\\
+$13$&$0,1$&138&264&\texttt{CubesThirteen}\\
+$\ge17$&$0,1$&170&316&\texttt{CubesLarge}\\
+\bottomrule
+\end{tabular}
+\end{center}
+以最后一行为例。令 $H=\max\{\tfrac12\log N(d)^r-\tfrac32 k\log 3,\tfrac14\log N(e)^r\}$。由 \src{Spectral.inequality} 导出的全局估计结合局部界 [2,3] 给出
+\[
+ 0.4576H-\log 2-\tfrac12\log 3
+ \le \max\{9,\log 2+(\log 2+H)/3\}+4.39.
+\]
+在 $H=79\log 2$ 时左侧严格较大，且其斜率大于右侧两段的斜率，故 $H<79\log 2$，推出表中末行。若 $r\ge316$，两范数均只能为 1，与 $N(c)\ge2$ 矛盾。于是仅需处理 $17\le r<316$。各支的 \src{sieve} 在相应界内排除满足平方条件及分解约束的原方程解。
+
+\par\endgroup
+\parth{6}{指数为四或五的混合情形}
+\subh{四次幂}设 $a^3+b^4=c^r$，$r\ge7$ 为素数。\src{QSevenFinish} 中的 \src{master\_bound} 给出
+\begin{equation}
+ N(b)^4<2^{202},\qquad 2^r\le N(c)^r<2^{194}.
+\end{equation}
+故 $r<194$。当 $r=7$ 时以 $N(c)\le31238$ 与 $N(c)>31238$ 分为两支。对 $11,13,17,19$ 各有单独的排除定理，其余素数满足 $23\le r<194$，用 \src{QuarticTail}。指数 5 另见第 7 节。
+\subh{五次幂}设 $a^3+b^5=c^r$。当 $r=5$ 时，\src{CubeFiveFive} 对 $c^5-b^5$ 因式分解，按 5 上方的素因子分支。在共轭意义下，所得曲线为 $Y^2=X^3+k$，其中 $k=2000,80,240-320i$。三次同源下降和反推后，附加平方条件只容许 $X=20,-8\pm4i$，这时一个底数整除另一个，与本原性矛盾。
+若 $r\ge7$，作变换 $(a,b,c)\mapsto(\ee^{3r}a,\ee^r b,\ee c)$，三项同乘 $\ee^r$。配合共轭可令 $0\le\Im c\le\Re c$。令 $B=N(b)$，$C=N(c)$，$M_r=\max(B^5,C^r)$。若 $M_r\le 2^k$，使用相应的低区定理。若 $M_r>2^k$，由 \src{FifthBox} 得到下表两组上界之一。
+\begin{center}\small
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+$r$&$k$&内部区 $(B,C)$&幂差区 $(B,C)$&幂差区附加条件\\
+\midrule
+7&85&$(1\,825\,676,524\,287)$&$(177\,101\,353,215\,045)$&$C^7<B^5$\\
+11&90&$(32\,767,1\,237)$&$(134\,217\,727,1\,403)$&$2^8 C^{11}<B^5$\\
+13&90&$(10\,809,242)$&$(134\,217\,727,436)$&$2^{10} C^{13}<B^5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+表中两个坐标均取闭上界。当 $r=7$ 且落在第二组时，若 $B\le1\,825\,676$，则也在第一组内，否则恰满足第 30 题的严格下界。
+\subh{尾部}若 $r\ge17$，则 $B\le177\,101\,353$，$C^r<2^{133}$，故 $r<133$。又 $227^{17}>2^{133}$，$128^{19}=2^{133}$，故 $r=17,19$ 时分别有 $C\le226,127$。这两支还用到 \src{SplitFive}。若 $e^2\equiv-1\pmod{25}$，则 $5\mid\phi_e(a)$ 蕴含 $\phi_e(c)^4\equiv1\pmod{25}$，交换 $a,c$ 亦然。余下的素数由 \src{QuinticTail} 排除。
+
+
+\parth{7}{指数 (3,4,5) 与 Klein 形式}
+\subh{命题 5（\src{KleinFull}）}若 $a,b,c\in G$ 两两互素且范数均至少为 2，则 $a^3+b^4\ne c^5$。以下两节依据 [4] 的证明。
+\subh{从高度到短向量}假设等式成立。令 $U=N(b)^4$，$V=N(c)^5$。\src{GKlein.height} 给出 $U,V<2^{192}$。证明单独处理 $b^4/c^5$ 为负有理数的情形，此时 $|a|^3=|b|^4+|c|^5$。对其余情形，若较大与较小幂范数之比至少为 $(4/3)^4$，使用对数差估计，否则用两项的联合估计。
+将等式写成 $(-c)^5+a^3+(b^2)^2=0$。在 $\C^2$ 上，\src{Symbols.lean} 定义次数分别为 $12,20,30$ 的形式 $Z,Y,X$。例如
+\[
+ Z(u,v)=-1728(u^{11}v+11u^6v^6-uv^{11}).
+\]
+三者满足 $Z^5+Y^3+X^2=0$。恒等式本身不能保证给定三元组可被表示。这里使用 \src{integral\_lift\_plus}，得到两列 $R,U_0$，使
+\begin{equation}
+ \det(R,U_0)=1,\qquad (Z(R),Y(R),X(R))=(-c,a,b^2).
+\end{equation}
+令 $L(u,v)=|u|^2+|v|^2$。由 \src{origBound}，$L(R)\le5$。借助 \src{Pi.select} 的局部条件和 \src{shortColumn}，选取 $s,t,p,q\in G$，$sq-tp=1$，以及 $\eta^2=e\in\{1,1+i\}$，使得
+\[
+ P=\eta^{-1}(sR+tU_0),\qquad Q=\eta(pR+qU_0),\qquad L(P)\le11/10.
+\]
+此时 $\det(P,Q)=1$。反解得 $\eta R=mP+nQ$，其中 $m=qe$，$n=-t$。由行列式的模平方估计，
+\[
+ N(n)=|\det(P,\eta R)|^2\le L(P)|\eta|^2 L(R)
+ \le (11/10)\sqrt2\cdot5<8 .
+\]
+\subh{缩小范围}若 $Z(P)=0$，\src{CZero.close} 直接排除该退化情形。否则由 \src{normalize} 调整方向，仍保留 $N(n)\le7$、$1\le N(e)\le2$，并可写 $Z(P)=-z_0$，$Y(P)=-x_0$，$X(P)=y_0$，其中 $x_0,y_0,z_0\in G$，$z_0$ 位于闭第一象限。由角度估计得到
+\begin{equation}
+ y_0^2=x_0^3+z_0^5,\quad 0<|z_0|\le321L(P)^6\le570,\quad
+ |x_0|\le24000L(P)^{10}\le63000.
+\end{equation}
+
+\parth{8}{二元三次型与有限排除}
+\subh{三次型约化}式 (8) 本身有解。必须判定哪些解可以还原为满足原始条件的列 $R$。对 $f=(A,B,D,E)\in G^4$，采用 \src{Cubics.lean} 的归一化。
+\[
+\begin{aligned}
+ V_f(l,h)&=Al^3+3Bl^2h+3Dlh^2+Eh^3,\\
+ H_f(l,h)&=(B^2-AD)l^2+(BD-AE)lh+(D^2-BE)h^2,\\
+ \Delta_f&=(AE-BD)^2-4(B^2-AD)(D^2-BE).
+\end{aligned}
+\]
+由 \src{GKlein.Cub.classify}，每个解都给出规范化的 $f$ 和 $l,h\in G$，使
+\begin{equation}
+ \Delta_f=4z_0,\qquad V_f(l,h)=z_0^2,\qquad H_f(l,h)=x_0 .
+\end{equation}
+约化还给出 $N(B^2-AD)^2\le4N(z_0)$ 和 $N(A)^4\le1024N(z_0)$。因此 $N(B^2-AD)\le1140$。证明保留了公因子的信息。例如对于高斯素数 $\lambda$，若 $\lambda^{3j}\mid z_0^2$ 且 $\lambda^{2j}\mid x_0$，则 $\lambda^j$ 同时整除 $l,h$。
+\subh{穷尽性}若 $A=0$，使用 \src{AtZero.cover}。否则 \src{Candidates.complete} 把所需的 $(z_0,f)$ 放进某个编号为 $j$ 的有限列表。设 $P_j$ 表示该列表中每个满足全部约束的候选都使 $(z_0,x_0)$ 进入核验表。定义
+\[
+ \operatorname{Span}(a,b)\ \Longleftrightarrow\
+ \forall j\in\mathbb N,\quad a\le j<b\ \Longrightarrow\ P_j.
+\]
+由 \src{Rows.join}，相邻区间的结论可以合并。82 个文件证明 3,466 个子区间，\src{Assemble.lean} 合并得到 $\operatorname{Span}(0,1\,069\,200)$。该数字是分组编号的上端点，不是解的个数。
+\subh{还原与矛盾}由 $\eta R=mP+nQ$ 和齐次性，还原时两个形式的值应为 $z'=-e^6c$ 与 $y'=e^{10}a$。所以余项必须满足
+\[
+ -\big((z')^5+(y')^3\big)=e^{30}b^4.
+\]
+\src{Finish.sound} 将这个条件及范数条件转为必要的有限检验。\src{Book.accepted} 核实表内各分支的排除，\src{Book.close} 因而推出矛盾。至此命题 5 得证。\proofdone
+
+
+\parth{9}{全局证明与唯一性}
+\subh{引理 4 的完成}记 $K$ 为命题 5，$\mathcal R$ 为 \src{Remaining16}。已证分支的逐次代入由 \src{cases16} 给出 $\mathcal R\Leftrightarrow\mathcal P$。下表逐项列出 $\mathcal R$ 中的定理，编号与第 4 节一致。
+\begin{center}\small
+\begin{tabular}{@{}rl@{\qquad}rl@{}}
+\toprule
+8&\texttt{FourFiveSeven}&19&\texttt{KleinFull}\\
+9&\texttt{FourFiveLarge}&20&\texttt{QuarticSevenLow}\\
+10&\texttt{FourPrimePair}&21&\texttt{QuarticSevenHigh}\\
+12&\texttt{CubesSeven}&24&\texttt{QuarticSeventeen}\\
+13&\texttt{CubesEleven}&25&\texttt{QuarticNineteen}\\
+14&\texttt{CubesThirteen}&26&\texttt{QuarticTail}\\
+15&\texttt{CubesLarge}&29&\texttt{QuinticSevenInner}\\
+17&\texttt{CubeSevenLarge}&30&\texttt{QuinticSevenGap}\\
+\bottomrule
+\end{tabular}
+\end{center}
+在 \src{GaussCases16\_Full.lean} 中，\src{complete} 将 $K$ 与其余 15 条已经导入的定理合成 $\mathcal R$。所以由命题 5 得 $\mathcal R$，再得 $\mathcal P$。第 4 节的 \src{combine} 随即给出 $\mathcal B$。故引理 4 成立。\proofdone
+\subh{定理 1 的证明}给定任一本原解，先用引理 2 约化。引理 4 排除所有含至少一个大于 4 的约化指数的解。对其余情形，用式 (3) 将四次幂移至右侧，第 3 节随即给出式 (2)，而引理 2 的素范数论证保证三个指数均未改变。反过来，直接计算
+\[
+ u^3=-2+11i,\quad v^3=-2-11i,\quad w^4=-4\quad(w\in W).
+\]
+底数范数为 $5,5,2$，无共同素因子。由交换及右侧四次根乘单位得到第一族的全部解。再由立方移项得到第二族，交换得到第三族。每个操作都保持解的条件，且每个解都与 $(u,v,1+i\,;3,3,4)$ 等价。\proofdone
+\subh{推论 6}四次幂有三个位置，每一位置有两种立方底数次序和四个四次根。三族指数排列不同，族内参数可由坐标读回。因此
+\[
+ |\mathcal S|=3\cdot2\cdot4=24,\qquad |\mathcal S/{\sim}|=1 .
+\]
+此外，所有解都满足 $\max(N(a)^x,N(b)^y,N(c)^z)=125$。这个最优界是分类的推论。
+
+\linespread{1.18}\selectfont
+\parth{A}{全部有序解}
+下表依照 \src{audit/ordered-solutions.tsv} 的次序排列。末列为 $(N(a)^x,N(b)^y,N(c)^z)$。六元组的顺序为 $(a,b,c\,;x,y,z)$。
+\begin{center}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+序号&$(x,y,z)$&$a$&$b$&$c$&幂的范数\\
+\midrule
+1&$(3,3,4)$&$-2-i$&$-2+i$&$-1-i$&$(125,125,16)$\\
+2&$(3,3,4)$&$-2-i$&$-2+i$&$-1+i$&$(125,125,16)$\\
+3&$(3,3,4)$&$-2-i$&$-2+i$&$1-i$&$(125,125,16)$\\
+4&$(3,3,4)$&$-2-i$&$-2+i$&$1+i$&$(125,125,16)$\\
+5&$(3,3,4)$&$-2+i$&$-2-i$&$-1-i$&$(125,125,16)$\\
+6&$(3,3,4)$&$-2+i$&$-2-i$&$-1+i$&$(125,125,16)$\\
+7&$(3,3,4)$&$-2+i$&$-2-i$&$1-i$&$(125,125,16)$\\
+8&$(3,3,4)$&$-2+i$&$-2-i$&$1+i$&$(125,125,16)$\\
+\midrule
+9&$(3,4,3)$&$2-i$&$-1-i$&$-2-i$&$(125,16,125)$\\
+10&$(3,4,3)$&$2-i$&$-1+i$&$-2-i$&$(125,16,125)$\\
+11&$(3,4,3)$&$2-i$&$1-i$&$-2-i$&$(125,16,125)$\\
+12&$(3,4,3)$&$2-i$&$1+i$&$-2-i$&$(125,16,125)$\\
+13&$(3,4,3)$&$2+i$&$-1-i$&$-2+i$&$(125,16,125)$\\
+14&$(3,4,3)$&$2+i$&$-1+i$&$-2+i$&$(125,16,125)$\\
+15&$(3,4,3)$&$2+i$&$1-i$&$-2+i$&$(125,16,125)$\\
+16&$(3,4,3)$&$2+i$&$1+i$&$-2+i$&$(125,16,125)$\\
+\midrule
+17&$(4,3,3)$&$-1-i$&$2-i$&$-2-i$&$(16,125,125)$\\
+18&$(4,3,3)$&$-1-i$&$2+i$&$-2+i$&$(16,125,125)$\\
+19&$(4,3,3)$&$-1+i$&$2-i$&$-2-i$&$(16,125,125)$\\
+20&$(4,3,3)$&$-1+i$&$2+i$&$-2+i$&$(16,125,125)$\\
+21&$(4,3,3)$&$1-i$&$2-i$&$-2-i$&$(16,125,125)$\\
+22&$(4,3,3)$&$1-i$&$2+i$&$-2+i$&$(16,125,125)$\\
+23&$(4,3,3)$&$1+i$&$2-i$&$-2-i$&$(16,125,125)$\\
+24&$(4,3,3)$&$1+i$&$2+i$&$-2+i$&$(16,125,125)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+例如第 9 行来自第 5 行。把 $(-2+i)^3$ 移到另一个位置并取相反底数，得 $(2-i)^3+(-1-i)^4=(-2-i)^3$。第 17 行再交换两个加数。
+\par 此表将 Lean 清单按指数重排。\src{GaussianBeal.Final.exactList} 证明清单无重复、长为 24，且六元组在清单中当且仅当它是本原解。
+
+\parth{B}{分题与 Lean 声明索引}
+下表按第 4 节编号列出 \src{GaussianBeal.Crowd.Packet} 的 39 个命题。粗体编号对应第 9 节的 16 项。行号指向以下文件。
+\begin{center}\src{src/GBSpec.lean}\end{center}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}rlr@{\qquad}rlr@{}}
+\toprule
+编号&命题&行号&编号&命题&行号\\
+\midrule
+1&\texttt{FiveFivePrime}&10&\textbf{21}&\texttt{QuarticSevenHigh}&224\\
+2&\texttt{FiveSevenPrime}&21&22&\texttt{QuarticEleven}&237\\
+3&\texttt{FiveLargePair}&32&23&\texttt{QuarticThirteen}&249\\
+4&\texttt{LargePrimeTriple}&43&\textbf{24}&\texttt{QuarticSeventeen}&261\\
+5&\texttt{FourthSum}&54&\textbf{25}&\texttt{QuarticNineteen}&273\\
+6&\texttt{FourthDifference}&65&\textbf{26}&\texttt{QuarticTail}&285\\
+7&\texttt{FourFiveFive}&76&27&\texttt{CubeFiveFive}&299\\
+\textbf{8}&\texttt{FourFiveSeven}&86&28&\texttt{QuinticSevenLow}&309\\
+\textbf{9}&\texttt{FourFiveLarge}&96&\textbf{29}&\texttt{QuinticSevenInner}&321\\
+\textbf{10}&\texttt{FourPrimePair}&107&\textbf{30}&\texttt{QuinticSevenGap}&335\\
+11&\texttt{CubesFive}&118&31&\texttt{QuinticElevenLow}&351\\
+\textbf{12}&\texttt{CubesSeven}&128&32&\texttt{QuinticElevenInner}&363\\
+\textbf{13}&\texttt{CubesEleven}&138&33&\texttt{QuinticElevenGap}&377\\
+\textbf{14}&\texttt{CubesThirteen}&148&34&\texttt{QuinticThirteenLow}&392\\
+\textbf{15}&\texttt{CubesLarge}&158&35&\texttt{QuinticThirteenInner}&404\\
+16&\texttt{CubeSevenSeven}&169&36&\texttt{QuinticThirteenGap}&418\\
+\textbf{17}&\texttt{CubeSevenLarge}&179&37&\texttt{ResidualSeventeen}&433\\
+18&\texttt{CubeLargePair}&190&38&\texttt{ResidualNineteen}&449\\
+\textbf{19}&\texttt{KleinFull}&201&39&\texttt{QuinticTail}&465\\
+\textbf{20}&\texttt{QuarticSevenLow}&211&&&\\
+\bottomrule
+\end{tabular}
+\end{center}
+\subh{核对顺序}先将第 480 行的总命题与附录 C 的定理对照，再看 \src{src/GBBranches.lean} 如何使用各分题。第 19 题的证明位于
+\begin{center}\src{src/Conjectures/GaussianBeal/KleinFull.lean}\end{center}
+\subh{推导方向}文件 \src{src/GBRemaining16.lean} 中的 \src{extend16} 将 16 项扩充为 17 项。依次应用此前的扩充定理，即可补入所有已证分支，得到完整的 \src{Packet}。
+
+\parth{C}{形式化证明的复核与文献}
+\subh{证明入口}以下路径均相对于源码仓库 [5] 的根目录。
+主文件 \src{HeleniusEndToEnd.lean} 第 10 行起的定理完整量化三个高斯整数和三个自然数。其证明是下面这个函数应用。
+{\small\begin{verbatim}
+exact GaussianBeal.Crowd.Cases16_Full.classification.mp
+  Conjectures.GaussianBeal.KleinFull
+\end{verbatim}
+}
+\src{Conjectures.GaussianBeal.HeleniusUnique} 给出式 (2) 的双向分类。\src{GaussianBeal.Final} 名下的 \src{oneOrbit} 证明商类型恰有一个元素，\src{exactCount} 给出与 \src{Fin 24} 的双射存在性。轨道定义在 \src{src/GBOrbit.lean}。
+\subh{复核}安装 elan、Python 3 和 Git 后，在仓库根目录执行下列命令。
+{\small\begin{verbatim}
+lake exe cache get
+./verify.sh
+\end{verbatim}
+}
+脚本核对 2,958 个证明模块的散列、原题、区间与解表，随后运行 \src{lake build}。新进程用 \src{Review.lean} 检查题面，\src{leanchecker} 回放最终模块。六项公理查询只允许 \src{propext}、\src{Classical.choice} 和 \src{Quot.sound}。首次构建可使用 Mathlib 缓存。本项目的证明从源码编译。
+\subh{文献与证明来源}感谢 Goldbach 社区各分支的贡献者。谱估计与整数结果的移植记录见 \src{SOURCES.md}。
+\begingroup\small
+\setlength{\parskip}{3pt}
+\newcommand{\refitem}[2]{\par\hangindent=2em\hangafter=1\makebox[2em][l]{[#1]}#2\par}
+\refitem{1}{E. Pegg Jr., \href{https://mathpuzzle.com/MAA/15-Gaussian\%20Numbers/Gaussians.html}{\emph{The Neglected Gaussian Integers}}. Fred W. Helenius 的反例。}
+\refitem{2}{OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal}{\emph{Beal}, Lean sources}, revision \texttt{d8a83e95}.}
+\refitem{3}{Goldbach contributors, \href{https://www.goldbach.tech/problems/gaussian-beal/}{\emph{Gaussian Beal}}. \href{https://github.com/CGandGameEngineLearner/goldbach-proofs}{\texttt{goldbach-proofs}}, \texttt{Conjectures.GaussianBeal}.}
+\refitem{4}{\texttt{@rtchou67}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/31495ca4d8d204958b6389e491d05c95d6683c44}{\texttt{KleinFull}}, revision \texttt{31495ca4d8d2}. \texttt{audit/upstream.json}.}
+\refitem{5}{\texttt{GaussianBeal}，2026 年 12 月 28 日形式化证明的独立源码版。见 \texttt{audit/sources.tsv} 与 \texttt{Review.lean}。}
+\endgroup
+\end{document}
+

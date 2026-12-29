@@ -1,0 +1,11 @@
+GaussianBeal
+Formal classification of primitive Gaussian-integer solutions of the Beal equation
+
+This distribution includes work by the Goldbach Gaussian Beal contributors,
+including the KleinFull proof by @rtchou67, and adaptations of OpenAI/math.
+It also includes local reductions, formal proofs and integration work.
+The contributors to upstream modules retain their respective copyrights.
+See SOURCES.md and audit/ for the source references and changes.
+The Apache-2.0 texts distributed with the upstream code are preserved
+in audit/GOLDBACH-LICENSE and audit/LEAN-LICENSE.
+The papers in paper/ are supplied separately from the software license.

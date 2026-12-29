@@ -1,0 +1,66 @@
+--- src/Conjectures/GaussianBeal/KleinFull/Cross.lean
++++ joined/src/Conjectures/GaussianBeal/KleinFull/Cross.lean
+@@ -17,7 +17,7 @@
+ open Neighbours
+ open scoped BigOperators Classical
+ 
+-open GaussCross
++open GaussCross GaussCross18
+ set_option maxRecDepth 65000 in
+ set_option maxHeartbeats 25000000 in
+ private def rot4 {K : Type*} [CommRing K] (i y : K) : Fin 4 → K
+--- src/Conjectures/GaussianBeal/KleinFull/Height.lean
++++ joined/src/Conjectures/GaussianBeal/KleinFull/Height.lean
+@@ -4,7 +4,7 @@
+ 
+ noncomputable section
+ namespace GKlein
+-open Real SeventeenThreeHighMaster GaussDSharp GaussCross
++open Real SeventeenThreeHighMaster GaussDSharp18 GaussCross GaussCross18
+ open OAI.NumberTheory.Beal OAI.NumberTheory.Beal.Cyclic
+ open OAI.NumberTheory.Transcendence.Arith
+ 
+--- src/Conjectures/GaussianBeal/KleinFull/Measure.lean
++++ joined/src/Conjectures/GaussianBeal/KleinFull/Measure.lean
+@@ -17,7 +17,7 @@
+ open scoped BigOperators Classical
+ open PairN
+ 
+-open GaussDSharp (pair_split Estimate)
++open GaussDSharp18 (pair_split Estimate)
+ set_option maxRecDepth 65000 in
+ set_option maxHeartbeats 25000000 in
+ lemma two_div_a_or_b4 {a b c : GaussianInt} {m n : ℕ} (hm : 4 ≤ m)
+@@ -158,7 +158,7 @@
+       field_simp [hb.ne, hvx.ne, h1ne]; ring]
+     exact h2r
+   by_cases hp3 : p.val = 3
+-  · have hch := GaussDSharp.chart_three_two hw hp3 (b := true) hzb (by linarith)
++  · have hch := GaussDSharp18.chart_three_two hw hp3 (b := true) hzb (by linarith)
+     rw [show OrderTriple.contact3 true ((m : ℝ) / 2) = (m : ℝ) / 2 - 3 / 2 by
+           norm_num [OrderTriple.contact3, OrderTriple.extra]; ring,
+         show OrderTriple.extra true = 1 / 2 by rfl] at hch
+@@ -217,7 +217,7 @@
+   by_cases hp3 : p.val = 3
+   · simp only [hp3, ↓reduceIte]
+     have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast (show 2 ≤ k by omega)
+-    have hch := GaussDSharp.chart_three_two hw hp3 (b := false) hzb (by linarith)
++    have hch := GaussDSharp18.chart_three_two hw hp3 (b := false) hzb (by linarith)
+     rw [show OrderTriple.contact3 false ((k : ℝ) / 2) = (k : ℝ) / 2 - 1 / 2 by
+           simp [OrderTriple.contact3, OrderTriple.extra],
+         show OrderTriple.extra false = 0 by rfl] at hch
+--- src/Conjectures/GaussianBeal/CubeLargePair/PairCut.lean
++++ joined/src/Conjectures/GaussianBeal/CubeLargePair/PairCut.lean
+@@ -1 +1 @@
+-import PairCut
++import JoinedCase18
+--- src/Conjectures/GaussianBeal/CubeLargePair/PairMeasure.lean
++++ joined/src/Conjectures/GaussianBeal/CubeLargePair/PairMeasure.lean
+@@ -1 +1 @@
+-import PairMeasure
++import JoinedCase18
+--- src/Conjectures/GaussianBeal/CubeLargePair/PairJoin.lean
++++ joined/src/Conjectures/GaussianBeal/CubeLargePair/PairJoin.lean
+@@ -1 +1 @@
+-import PairJoin
++import JoinedCase18

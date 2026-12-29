@@ -1,0 +1,14 @@
+/.lake/
+/.release-local/
+/build/
+.DS_Store
+__pycache__/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.trace
+*.aux
+*.log
+*.out
+*.synctex.gz

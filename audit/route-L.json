@@ -1,0 +1,61 @@
+{
+  "desk": "gaussian-beal",
+  "tasks": [
+    {
+      "id": "L-gaussian-beal-helenius-unique",
+      "desk": "gaussian-beal",
+      "route_id": "helenius-classification",
+      "module": "Conjectures.GaussianBeal.HeleniusUnique",
+      "file": "lean/Conjectures/GaussianBeal/HeleniusUnique.lean",
+      "statement": "by\n  classical\n  exact ∀ (a b c : GaussianInt) (x y z : ℕ),\n    ((a ≠ 0 ∧ ¬ IsUnit a) ∧ (b ≠ 0 ∧ ¬ IsUnit b) ∧ (c ≠ 0 ∧ ¬ IsUnit c) ∧\n      3 ≤ x ∧ 3 ≤ y ∧ 3 ≤ z ∧ a ^ x + b ^ y = c ^ z ∧\n      ¬ ∃ p : GaussianInt, Prime p ∧ p ∣ a ∧ p ∣ b ∧ p ∣ c) ↔\n    (x = 3 ∧ y = 3 ∧ z = 4 ∧\n      ((a = ⟨-2,1⟩ ∧ b = ⟨-2,-1⟩) ∨ (a = ⟨-2,-1⟩ ∧ b = ⟨-2,1⟩)) ∧\n      (c = ⟨1,1⟩ ∨ c = ⟨-1,-1⟩ ∨ c = ⟨1,-1⟩ ∨ c = ⟨-1,1⟩)) ∨\n    (x = 3 ∧ z = 3 ∧ y = 4 ∧\n      ((-a = ⟨-2,1⟩ ∧ c = ⟨-2,-1⟩) ∨ (-a = ⟨-2,-1⟩ ∧ c = ⟨-2,1⟩)) ∧\n      (b = ⟨1,1⟩ ∨ b = ⟨-1,-1⟩ ∨ b = ⟨1,-1⟩ ∨ b = ⟨-1,1⟩)) ∨\n    (y = 3 ∧ z = 3 ∧ x = 4 ∧\n      ((-b = ⟨-2,1⟩ ∧ c = ⟨-2,-1⟩) ∨ (-b = ⟨-2,-1⟩ ∧ c = ⟨-2,1⟩)) ∧\n      (a = ⟨1,1⟩ ∨ a = ⟨-1,-1⟩ ∨ a = ⟨1,-1⟩ ∨ a = ⟨-1,1⟩))",
+      "imports": [],
+      "program": "number-theory",
+      "source": "https://www.sa-logic.org/sajl-v2-i2/03-Carnielli-SAJL.pdf#page=6",
+      "depends_on": [
+        "L-gaussian-beal-five-five-prime",
+        "L-gaussian-beal-five-seven-prime",
+        "L-gaussian-beal-five-large-pair",
+        "L-gaussian-beal-large-prime-triple",
+        "L-gaussian-beal-fourth-sum",
+        "L-gaussian-beal-fourth-difference",
+        "L-gaussian-beal-four-five-five",
+        "L-gaussian-beal-four-five-seven",
+        "L-gaussian-beal-four-five-large",
+        "L-gaussian-beal-four-prime-pair",
+        "L-gaussian-beal-cubes-five",
+        "L-gaussian-beal-cubes-seven",
+        "L-gaussian-beal-cubes-eleven",
+        "L-gaussian-beal-cubes-thirteen",
+        "L-gaussian-beal-cubes-large",
+        "L-gaussian-beal-cube-seven-seven",
+        "L-gaussian-beal-cube-seven-large",
+        "L-gaussian-beal-cube-large-pair",
+        "L-gaussian-beal-klein-full",
+        "L-gaussian-beal-quartic-seven-low",
+        "L-gaussian-beal-quartic-seven-high",
+        "L-gaussian-beal-quartic-eleven",
+        "L-gaussian-beal-quartic-thirteen",
+        "L-gaussian-beal-quartic-seventeen",
+        "L-gaussian-beal-quartic-nineteen",
+        "L-gaussian-beal-quartic-tail",
+        "L-gaussian-beal-cube-five-five",
+        "L-gaussian-beal-quintic-seven-inner",
+        "L-gaussian-beal-quintic-seven-gap",
+        "L-gaussian-beal-quintic-eleven-gap",
+        "L-gaussian-beal-residual-seventeen",
+        "L-gaussian-beal-residual-nineteen"
+      ],
+      "role": "endpoint",
+      "visibility": "public",
+      "plain_statement": {
+        "zh": "【难度：研究级】设 a、b、c 为非零且不是单位的高斯整数，x、y、z 为至少 3 的自然数。证明 aˣ+bʸ=cᶻ 且三个底数没有公共高斯素因子，当且仅当该六元组由 (−2+i)³+(−2−i)³=(1+i)⁴ 通过交换加数、移项并对立方底数取负、给四次根乘以单位得到。三种指数排列各有八个有序解，合计二十四个，属于同一个等价类。必须覆盖全部合数指数。",
+        "en": "[Difficulty: research-level] For nonzero nonunit Gaussian bases and integers x,y,z≥3, show that aˣ+bʸ=cᶻ with no common Gaussian prime holds exactly for the 24 ordered solutions obtained from (−2+i)³+(−2−i)³=(1+i)⁴ by swapping summands, moving a cube across the equality with a sign change, and multiplying a fourth root by a unit. Include composite exponents."
+      },
+      "brief": {
+        "zh": "先把每个指数约到 3、4 或至少为 5 的素数。对满足方程的三元组，把无公共素因子转为两两互素。按四次幂出现次数和位置归类。已有基础证明覆盖只含 3 和 4 的情形。接入 32 份分题证明、7 份附带的局部证明和已核验的高度界。最后利用例子中三个底数的范数是素数 5、5、2 排除额外开根，并直接核对逆向蕴含。总命题不得把任何分支、谱不等式或计算正确性留作前提。验收须逐一核对正向证明与原始题面，检查源码和公理依赖并重放内核。",
+        "en": "Reduce exponents to 3, 4 or primes at least 5. Derive pairwise coprimality using the equation. Classify the positions of fourth powers, then combine the base cases, the proved height bounds, 32 public proofs and seven proofs in the helper files. The norms 5, 5, 2 rule out further roots. Check the converse directly. The endpoint must retain no assumption on cases, heights or computation. Replay every dependency."
+      },
+      "points_base": 65
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+name: Verify Gaussian Beal
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./verify.sh --sources
+
+  # This long-running job is opt-in. Resume on the same commit if necessary.
+  lean:
+    if: github.event_name == 'workflow_dispatch'
+    needs: sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      LEAN_NUM_THREADS: '1'
+      LEAN_IMPORT_WORKERS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lake --version
+      - name: Get Mathlib artifacts
+        run: lake exe cache get
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lean-${{ runner.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            lean-${{ runner.os }}-${{ github.sha }}-
+      - name: Build proof sources
+        id: compile
+        run: |
+          code=0
+          timeout -k 90s 260m lake --fail-fast build || code=$?
+          if [ "$code" = 124 ]; then
+            echo 'partial=true' >> "$GITHUB_OUTPUT"
+          else
+            exit "$code"
+          fi
+      - name: Save same-commit build progress
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: lean-${{ runner.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Report an incomplete build
+        if: steps.compile.outputs.partial == 'true'
+        run: |
+          echo "::error::Build incomplete. Re-run this workflow on the same commit to resume."
+          exit 1
+      - name: Review statements, axioms and kernel replay
+        run: ./verify.sh --review

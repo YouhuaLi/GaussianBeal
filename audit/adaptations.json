@@ -1,0 +1,144 @@
+{
+  "FifthCyclicPart02": {
+    "original": "Conjectures.Erdos.Oai14Beal.CyclicPart02",
+    "sha256": "abed33dbface342e076d8fb4993534b15691107297ac13107225238e6d4623bf",
+    "removed": [
+      "Mordell/Reduction.lean",
+      "Mordell/Descent.lean",
+      "Mordell/Signature34.lean"
+    ],
+    "locally_prefixed_with_ff": [
+      "Content",
+      "Credible",
+      "HasTarget",
+      "TargetRow",
+      "bare",
+      "corr",
+      "corr_eq",
+      "exists_near_target",
+      "exists_target",
+      "freq",
+      "log_prime_pos",
+      "of_wronskian",
+      "penalty",
+      "rot",
+      "rot_pow",
+      "weightLog_nonneg"
+    ],
+    "modified_sha256": "2e08a9ba5e8e69d0730d86a9e8021a439225d862442223480540853f2d33cc7d"
+  },
+  "FifthCyclicPart03": {
+    "original": "Conjectures.Erdos.Oai14Beal.CyclicPart03",
+    "sha256": "fa10eb0cfbad20cc0154ab5dd0cfaade4bcb36082f4b38df49d085c92d823c9b",
+    "removed": [],
+    "locally_prefixed_with_ff": [
+      "Content",
+      "Credible",
+      "D",
+      "D_pos",
+      "D_sq",
+      "HasTarget",
+      "Q",
+      "Q_alpha",
+      "Q_conj",
+      "Q_pos",
+      "Q_row",
+      "Q_smul",
+      "TargetRow",
+      "Weighted",
+      "bare",
+      "continuous_Q",
+      "corr",
+      "corr_eq",
+      "delta_eq",
+      "exists_near_target",
+      "exists_target",
+      "freq",
+      "ht",
+      "ht_smul",
+      "log_prime_pos",
+      "of_wronskian",
+      "penalty",
+      "penalty_eq",
+      "qbar_alg",
+      "qbar_algClosure",
+      "rot",
+      "rot_pow",
+      "size",
+      "size_pos",
+      "size_smul",
+      "wedge_le",
+      "weightLog_nonneg"
+    ],
+    "modified_sha256": "5c504b7da545324160c90ae36cfd9e975e28a85bc13d44fb883a63c1252c51da"
+  },
+  "FifthCalibrationPart04": {
+    "original": "Conjectures.Erdos.Oai14Beal.CalibrationPart04",
+    "sha256": "88b4ba419cc83614e8bb158da4ac053fc6940ecf6ed50a91f0521eca36d92351",
+    "removed": [],
+    "locally_prefixed_with_ff": [],
+    "modified_sha256": "0f8aceb0648b6796d1bb22c019db25db5f1f1feb4f03b712d943d5f53be1c7d3"
+  },
+  "FifthNeutralSubstitutionPart01": {
+    "original": "Conjectures.Erdos.Oai14Beal.NeutralSubstitutionPart01",
+    "sha256": "553f0634e0c3b2e6ac28e9f8a4b413dfc9298a4f2ac07851d8356bdc25a3030b",
+    "removed": [],
+    "locally_prefixed_with_ff": [
+      "Box",
+      "HasWindows",
+      "Plan",
+      "Row",
+      "balance",
+      "charge",
+      "charge_pos",
+      "cooling",
+      "cooling_budget",
+      "cooling_plan",
+      "cooling_pos",
+      "denominators_eventually",
+      "discr_unit",
+      "finitePart",
+      "finitePart_mean",
+      "finite_primes",
+      "flagBox",
+      "flagBox_bound",
+      "flagBox_cross",
+      "flagBox_det",
+      "flagBox_mono",
+      "flagBox_unit",
+      "flagBox_vol",
+      "flagRate",
+      "increment",
+      "primePart",
+      "primePart_mean",
+      "tapped_conj"
+    ],
+    "modified_sha256": "73c3255244601d7a50f9cddbe8e7f7b5ec88e4c2874c992893a5b515b649e776"
+  },
+  "FifthWidthPart02": {
+    "original": "Conjectures.Erdos.Oai14Beal.WidthPart02",
+    "sha256": "d531e88ff944c7dba27c110fa0b96078845d10a3f58ccafc7b34daf0d71af30a",
+    "removed": [],
+    "locally_prefixed_with_ff": [
+      "Side",
+      "exists_site"
+    ],
+    "modified_sha256": "e642cf846db1c6795dad22060e18a257ce467624ec6abb3d39e6fa21d0f62804"
+  },
+  "FifthPairPart01": {
+    "original": "Conjectures.Erdos.Oai14Beal.PairPart01",
+    "sha256": "1666281812517a133c9ffe9674809ac35662d2507b764bf255cdea725940bbaf",
+    "removed": [],
+    "locally_prefixed_with_ff": [],
+    "modified_sha256": "6c640e005c1342ef0e7e58990a4786d5a897325d0372e77b350b739edbb8b673"
+  },
+  "FifthSpectralBoundPart01": {
+    "original": "Conjectures.Erdos.Oai14Beal.SpectralBoundPart01",
+    "sha256": "c173e3d45407baf190eafe7543cdfda02ea20ae8fc472a326342ecaa5ee0b5b0",
+    "removed": [],
+    "locally_prefixed_with_ff": [
+      "Weighted"
+    ],
+    "modified_sha256": "970e6949ba2f9ff62384c8aa9cf5256defed797b15dc659ba4b29bdf7c8c5d69"
+  }
+}
