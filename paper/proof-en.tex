@@ -1,66 +1,127 @@
-\documentclass[12pt,a4paper]{article}
-\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=16pt]{geometry}
-\usepackage{amsmath,mathtools,amssymb,booktabs,array,fancyhdr,xcolor,hyperref}
-\definecolor{ink}{HTML}{152F46}
-\definecolor{sea}{HTML}{006960}
-\definecolor{mist}{HTML}{EAF5F2}
-\newcommand{\Title}{Primitive Solutions of the Beal Equation over the Gaussian Integers}
-\hypersetup{colorlinks=true,linkcolor=sea,urlcolor=sea,pdftitle={\Title},pdfsubject={Gaussian integers, generalized Fermat equation, Lean 4}}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\linespread{1.19}
-\setlength{\emergencystretch}{2em}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{sea}The Beal equation over the Gaussian integers}
-\fancyhead[R]{\small\color{ink}Primitive solutions}
-\fancyfoot[L]{\small\color{sea}Formal proof\quad Lean 4.36.0}
-\fancyfoot[R]{\color{ink}\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
+% !TeX program = pdflatex
+% Standalone UTF-8 source. Run pdfLaTeX twice, without shell escape.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+\usepackage[margin=29mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{mathtools,amssymb,amsthm,booktabs,array,needspace,fancyhdr,xcolor}
+\usepackage[unicode,colorlinks=true,allcolors=link]{hyperref}
+\definecolor{link}{HTML}{174B69}
+
 \newcommand{\G}{\mathbb Z[i]}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\C}{\mathbb C}
-\newcommand{\F}{\mathbb F}
 \newcommand{\ee}{\varepsilon}
-\newcommand{\parth}[2]{\clearpage\pdfbookmark[1]{#2}{part#1}{\Large\bfseries\color{sea}#1\quad\color{ink}#2\par}\medskip}
-\newcommand{\subh}[1]{\par\medskip{\bfseries\color{sea}#1}\quad}
 \newcommand{\src}[1]{{\small\texttt{#1}}}
-\newcommand{\panel}[1]{\par\medskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par\medskip}
-\newcommand{\proofdone}{\hfill$\square$}
+\newcommand{\subh}[1]{\par\addvspace{.55\baselineskip}\needspace{3\baselineskip}\noindent\mbox{\textbf{#1}}\enspace\ignorespaces}
+\newcommand{\proofdone}{\unskip\nobreak\hfill\ensuremath{\square}}
+\newcommand{\secref}[1]{\S\ref{sec:#1}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.4em}
 \renewcommand{\arraystretch}{1.17}
+\setlength{\parskip}{2pt plus 1pt}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
 \raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheoremstyle{statement}{8pt}{7pt}{\normalfont}{}{\bfseries}{.}{.6em}{}
+\theoremstyle{statement}
 \begin{document}
-\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
-\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
-\thispagestyle{plain}
-\pdfbookmark[1]{\Title}{title}
-{\LARGE\bfseries\color{ink}\Title\par}
-{\large\color{sea}Uniqueness of the Helenius example\hfill 29 December 2026\par}
-\medskip
-\subh{Abstract}We classify primitive solutions of the Beal equation in nonzero, nonunit Gaussian integers for all integral exponents at least three. A single orbit occurs, with exponent multiset $\{3,3,4\}$ and exactly 24 ordered solutions. We reduce the exponents and separate the possible signs of even powers. The last exclusion, of signature $(3,4,5)$, uses Klein forms to obtain a bounded problem on binary cubics. The full proof is formalized in Lean.
-\subh{1\quad The problem}Write $G=\G$ and $N(s+ti)=s^2+t^2$. A solution is primitive if no Gaussian prime divides all three bases. Let $\mathcal S$ consist of the primitive sextuples $(a,b,c\,;x,y,z)$ satisfying
-\begin{equation}
+
+\linespread{1.09}\selectfont
+
+\newtheorem{theorem}{Theorem}
+
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newtheorem{corollary}[theorem]{Corollary}
+
+\fancyhead[L]{\small The Beal equation over the Gaussian integers}\fancyhead[R]{\small Primitive solutions}
+
+\hypersetup{pdftitle={Primitive solutions of the Beal equation over the Gaussian integers},pdfsubject={Number theory},pdfkeywords={Gaussian integers, generalized Fermat equation, Lean 4}}
+
+\title{\LARGE\bfseries Primitive solutions of the Beal equation\\[3pt]over the Gaussian integers}
+
+% Retain the unsigned byline until the human contributors are confirmed.
+\author{}
+\date{\small 29 December 2026}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+  {\@title\par}
+  \ifx\@author\@empty\else\medskip{\@author\par}\fi
+  \medskip{\@date\par}
+  \end{center}}
+\makeatother
+\maketitle
+\begin{abstract}
+
+For nonzero nonunits in the Gaussian integers, we classify all solutions of $a^x+b^y=c^z$ with integer exponents at least three and no common prime divisor of the bases. Every solution comes from the identity $(-2+i)^3+(-2-i)^3=(1+i)^4$ found by Fred W. Helenius. There are exactly 24 ordered solutions. We explain why reducing the exponents loses no solutions, how the signature $(3,3,4)$ forces the two cube bases, and how the exclusion of $(3,4,5)$ reduces to a finite calculation with binary cubic forms. The accompanying Lean formalization supplies the auxiliary theorems and computation certificates.
+
+\end{abstract}
+
+\noindent{\small\textbf{Keywords.} Gaussian integers, generalized Fermat equation, Diophantine equations, Lean.}
+
+\section{The Helenius identity and the classification}\label{sec:1}
+
+The imaginary parts of the two cubes in Helenius's example \cite{pegg} cancel. Indeed, with $u=-2+i$ and $v=-2-i$,
+\[
+ u^3=-2+11i,\qquad v^3=-2-11i,\qquad u^3+v^3=-4=(1+i)^4.
+\]
+Moving the first cube across the equality gives $(2-i)^3+(1+i)^4=(-2-i)^3$. The exponents have changed places, yet the same identity accounts for both solutions. The question is whether any other identity is needed.
+
+Write $G=\G$ and $N(s+ti)=s^2+t^2$. We call a solution \emph{primitive} if no Gaussian prime divides all three bases. Let $\mathcal S$ be the set of primitive ordered sextuples $(a,b,c\,;x,y,z)$ satisfying
+\begin{equation}\label{eq:1}
  a^x+b^y=c^z,\qquad a,b,c\in G,\quad N(a),N(b),N(c)\ge2,\quad x,y,z\in\Z_{\ge3}.
 \end{equation}
-Fred W. Helenius found the identity [1]
-\[
- (-2+i)^3+(-2-i)^3=(1+i)^4=-4.
-\]
-This disproves the direct Gaussian analogue of the Beal conjecture. Does any essentially different example exist?
-\panel{\textbf{Theorem 1 (classification).} Put $u=-2+i$, $v=-2-i$ and $W=(1+i)G^\times$. As $(s,t)$ runs through $(u,v),(v,u)$ and $w$ runs through $W$, the following families give precisely $\mathcal S$.
-\begin{equation}
+
+The norm restriction excludes zero and the four units. A \emph{signature} is the ordered triple $(x,y,z)$.
+
+\begin{theorem}[Classification]\label{th:main}
+Let $W=(1+i)G^\times=\{1+i,1-i,-1+i,-1-i\}$. Choose $(s,t)\in\{(u,v),(v,u)\}$ and $w\in W$. Take the three sextuples
+\begin{equation}\label{eq:2}
 \begin{aligned}
  &(s,t,w\,;3,3,4),\\
  &(-s,w,t\,;3,4,3),\\
  &(w,-s,t\,;4,3,3).
 \end{aligned}
 \end{equation}
-The quotient by the equivalence relation in Section 2 has one element.}
-\subh{Form of the proof}We give the global argument and develop the main cases. For the longer descents, analytic estimates and finite computations we invoke proved lemmas in the accompanying Lean development. The appendices list the solutions and explain how to check the result.
 
-\parth{2}{Primitivity, symmetries and exponents}
-\subh{Primitivity.} A Gaussian prime dividing two bases in (1) divides the remaining power and hence its base. By unique factorization, primitivity is therefore equivalent to pairwise coprimality in $G$. The distinction from coprimality of norms matters. The elements $u,v$ are nonassociate primes of the same norm 5.
+These are exactly the elements of $\mathcal S$. They form one equivalence class under the operations in \eqref{eq:3}.
+
+\end{theorem}
+
+Thus the direct Gaussian analogue of the Beal conjecture fails in exactly one equivalence class.
+
+\clearpage
+\subsection*{The problem in context}
+\subh{From integers to Gaussian integers.} The classical Beal conjecture concerns positive integers \cite{maul}. Theorem~1.1 of \cite{beal} states that any such solution with exponents at least three has a common prime divisor. The identity on the preceding page illustrates what changes over $G$. The two cube bases have the same norm, yet $5=(2+i)(2-i)$ splits into two nonassociate primes. Each cube base is divisible by just one of them.
+
+Pegg \cite{pegg} credits Fred W. Helenius with this example and asks for another. Carnielli \cite[p.~192]{carn} also records the identity and describes the discovery as unpublished. Our question is whether any solution lies outside the orbit of this example.
+
+\subh{Fixed exponents.} For any fixed triple with
+\[
+ \frac1x+\frac1y+\frac1z<1,
+\]
+Darmon and Granville's finiteness theorem and the number field extension noted immediately after it \cite[Thm.~2, p.~515]{dg} apply here. Indeed, our bases are pairwise coprime, and $G$ has only four units. Every signature in our range except $(3,3,3)$ satisfies the inequality. Finiteness for each triple leaves two tasks open. We must identify the solutions for a given triple and control infinitely many triples at once.
+
+\subh{Small exponents.} For the cubic and quartic Fermat equations over $G$, see Lampakis \cite{lamp} and Emory's account of Hilbert's theorem \cite[p.~1]{emory}. Ismail et al.\ \cite{ismail} study $X^4+Y^4=Z^3$ for $X\ne Y$. Our mixed case also requires the difference of two fourth powers. For $(3,4,5)$ the related equation with exponents $(2,3,5)$ has an integral parametrization due to Edwards \cite{edwards}. Section~\ref{sec:7} explains the extra square condition over $G$.
+
+\subh{Where the difficulty lies.} Choosing a position for the fourth power, an order for the cubes and a fourth root gives $3\cdot2\cdot4=24$ entries. The hard direction is to show that the list is exhaustive. First, reducing a composite exponent replaces its base by a power. Once the list is known for reduced exponents, the prime norms $2$ and $5$ prevent any further lifting (\secref{2}). Next we determine the bases for the surviving signature (\secref{3}). The exclusion of all larger signatures occupies \secref{4}--\secref{9}.
+
+This article presents the global proof and selected local arguments. We invoke results from the Lean development \cite{project} for the longer descents, spectral bounds and finite exclusions. Appendices~\ref{sec:A}--\ref{sec:C} give the solution table, a theorem index and instructions for checking the formal proof.
+
+\clearpage
+\section{Symmetries and the reduction of exponents}\label{sec:2}
+
+\subh{Primitivity.} A Gaussian prime dividing two bases in \eqref{eq:1} divides the remaining power and hence its base. By unique factorization, primitivity is therefore equivalent to pairwise coprimality in $G$. The distinction from coprimality of norms matters. The elements $u,v$ are nonassociate primes of the same norm 5.
 \subh{Equivalence.} On $\mathcal S$ take the least equivalence relation generated by the following moves, with $\ee\in G^\times=\{1,-1,i,-i\}$.
-\begin{equation}
+\begin{equation}\label{eq:3}
 \begin{aligned}
 (a,b,c\,;x,y,z)&\longmapsto (b,a,c\,;y,x,z),\\
 (a,b,c\,;3,y,z)&\longmapsto (-a,c,b\,;3,z,y),\\
@@ -68,29 +129,37 @@ The quotient by the equivalence relation in Section 2 has one element.}
 \end{aligned}
 \end{equation}
 The second move uses $(-a)^3+c^z=b^y$, and the third uses $\ee^4=1$. All preserve the multiset of norms and primitivity. We add no generators for conjugation or arbitrary independent changes of units.
-\subh{Lemma 2 (reduction).} It suffices to prove (2) when each exponent belongs to
+
+\begin{lemma}\label{lem:reduction} It suffices to prove \eqref{eq:2} when each exponent belongs to
 \[
  \mathcal D=\{3,4\}\cup\{p\mid p\text{ is prime and }p\ge5\}.
-\]
-\textit{Proof.} Choose $d=3$ if $3\mid n$, and otherwise $d=4$ if $4\mid n$. In all remaining cases the odd part of $n$ exceeds one and is prime to 3. Take any prime divisor $d$ of that odd part. Write $n=md$ and replace $a^n$ by $(a^m)^d$ independently at each position. Positive powers preserve the set of prime divisors, and $N(a^m)=N(a)^m\ge2$.
-If the reduced solution belongs to (2), every new base has norm 2 or 5. Both are rational primes, so $N(a)^m\in\{2,5\}$ forces $m=1$ at every position. Thus no extra solution can arise by lifting to composite exponents.\proofdone
+\]\end{lemma}
+
+\begin{proof} Choose $d=3$ if $3\mid n$, and otherwise $d=4$ if $4\mid n$. In all remaining cases the odd part of $n$ exceeds one and is prime to 3. Take any prime divisor $d$ of that odd part. Write $n=md$ and replace $a^n$ by $(a^m)^d$ independently at each position. Positive powers preserve the set of prime divisors, and $N(a^m)=N(a)^m\ge2$.
+If the reduced solution belongs to \eqref{eq:2}, every new base has norm 2 or 5. Both are rational primes, so $N(a)^m\in\{2,5\}$ forces $m=1$ at every position. Thus no extra solution can arise by lifting to composite exponents.\end{proof}
+
+For example, a term $a^{12}$ would reduce to $(a^4)^3$. Its new base has norm at least $2^4=16$, whereas every cube base in \eqref{eq:2} has norm $5$. This is the obstruction to lifting in its simplest form.
+
 \subh{Signs and order.} Suppose the largest reduced exponent $r$ is at least 5. With at least two odd exponents, put all terms on one side, fix the sign of the even power by an overall sign if needed, and absorb the remaining signs into odd powers. Two fourth powers require separate treatment of
 \[
  a^4+b^4=c^r,\qquad a^r+b^4=c^4 .
 \]
-Reordering for an exclusion does not enlarge the relation in (3).
+Reordering for an exclusion does not enlarge the relation in \eqref{eq:3}.
 
+\section{Why the two cubes are forced}\label{sec:3}
 
-\begingroup\linespread{1.065}\selectfont
-\parth{3}{Two cubes and a fourth power}
-With all reduced exponents at most 4, there are four multisets. The lemmas \src{Cubic.no\_333} and \src{Cubic.no\_344\_multiples} exclude $\{3,3,3\}$ and $\{3,4,4\}$, including fourth powers on opposite sides. The lemma \src{Quartic.no\_444} excludes $\{4,4,4\}$. We explain the surviving case.
-\subh{Proposition 3.} If $(a,b,c\,;3,3,4)\in\mathcal S$, then $N(c)=2$ and $\{a,b\}=\{u,v\}$.
+When the exponents are 3 or 4, count the fourth powers. We use the Lean proofs in \cite{project}. The lemmas \src{Cubic.no\_333} and \src{Cubic.no\_344\_multiples} exclude $\{3,3,3\}$ and $\{3,4,4\}$, including fourth powers on opposite sides. The lemma \src{Quartic.no\_444} excludes $\{4,4,4\}$. With one fourth power, use \eqref{eq:3} to put it on the right.
+
+\begin{proposition}\label{prop:small} If $(a,b,c\,;3,3,4)\in\mathcal S$, then $N(c)=2$ and $\{a,b\}=\{u,v\}$.\end{proposition}
+
+We first use descent to force $N(c)=2$. The rest of the argument then takes place in $G$ and can be checked using only the sum and difference of the two cube bases.
+
 \subh{Quartic descent.} In $R=G[\omega]$, with $\omega^2+\omega+1=0$, put $\rho=1+2\omega$. Factor
 \[
  (a+b)(a+\omega b)(a+\omega^2 b)=c^4.
 \]
 Away from 3 a prime dividing two factors would divide both $a$ and $b$. Separating the ramified factor above 3 and the units gives five cases in \src{Five.from\_solution}. Write $T(r+s\omega)=s-2r$ and let $\nu$ be the relative norm to $G$. For some $V\in R$, $h\in G$ and one column below,
-\begin{equation}
+\begin{equation}\label{eq:4}
  T(F_j V^4)=D_j h^4,\qquad N(c)=9^{[j\ge2]}N(\nu(V))N(h).
 \end{equation}
 \begin{center}
@@ -101,18 +170,37 @@ $F_j$&$1$&$2+i\rho$&$\rho$&$\rho(-1-i-\omega)$&$\rho$\\
 $D_j$&$1$&$1$&$27$&$-27i$&$27i$\\ \bottomrule
 \end{tabular}
 \end{center}
-The predicate \src{Five.Row} also requires $\nu(V)$ prime to 3 and, writing $F_jV^4=r+s\omega$, requires $s-r,-r$ to be coprime nonunits of norm at least 2. Under these conditions \src{Five.only\_one} forces $j=1$.
+In \eqref{eq:4} the bracket $[j\ge2]$ denotes the indicator of $j\ge2$. The predicate \src{Five.Row} also requires $\nu(V)$ prime to 3 and, writing $F_jV^4=r+s\omega$, requires $s-r,-r$ to be coprime nonunits of norm at least 2. Under these conditions \src{Five.only\_one} forces $j=1$.
 \subh{Local rigidity.} The key lemma \src{First.trace\_iff} in case 1 gives
 \[
  T((2+i\rho)V^4)=h^4\quad\Longleftrightarrow\quad \exists r_0\in G,\quad V=r_0\ \land\ h^4=-4r_0^4 .
 \]
-For the local step put $\pi=1+i$. In the normalization of \src{Fit.align}, the elements $S,H$ are units modulo $\pi$ and $\pi^3\mid S-H$. If the difference has finite valuation $k\ge3$, then \src{Fit.power} gives $\pi^{k+6}\mid S^4-H^4$, whereas \src{exact\_gain} rules out even divisibility by $\pi^{k+5}$. This proves the rigidity step.
-Now $r_0^4$ divides both $s-r$ and $-r$, so $r_0$ is a unit. Equation (4) yields $N(c)=2$, hence $c^4=-4$. For $S=a+b$, enumerating $N(S)\mid16$ with $S^3\equiv-4\pmod3$ gives $S=-4,2,-1$. Then $3S(a-b)^2=-16-S^3$ gives squared differences $-4,-4,5$. The second gives noncoprime $1\pm i$, and 5 is no square in $G$. The first gives $u,v$.\proofdone
 
-\par\endgroup
-\parth{4}{Exhaustion of the larger signatures}
-\subh{Lemma 4.} No element of $\mathcal S$ has all exponents in $\mathcal D$ and largest exponent at least 5.\par
-Use the ordering in Section 2. In the table $p,q,r$ are primes at least 5, in nondecreasing order when they occur together. Equal exponents are allowed. Numbers follow the order of the 39 propositions in \src{GBSpec.lean}. The last column records the subdivision of each exclusion.
+To see the local obstruction behind the equivalence, put $\pi=1+i$ and write $v_\pi$ for its valuation in $R$. In the normalization of \src{Fit.align}, $S,H$ are units modulo $\pi$ and $\pi^3\mid S-H$. Suppose $k=v_\pi(S-H)$ is finite. Since $v_\pi(2)=2$, the identities
+\[
+ S+H=2H+(S-H),\qquad S^2+H^2=2H^2+(S-H)(S+H)
+\]
+give valuation $2$ for both expressions. Factoring the difference of fourth powers now gives $v_\pi(S^4-H^4)=k+4$. But \src{Fit.power} requires at least $k+6$. Hence $S=H$. This is the rigidity step of the descent.
+
+\subh{Recovering the bases.}
+
+Now $r_0^4$ divides the coprime elements $s-r$ and $-r$, so $r_0$ is a unit. Thus $N(h)^4=N(-4)=16$ and \eqref{eq:4} gives $N(c)=2$. All four elements of norm two have fourth power $-4$.
+
+Put $S=a+b$ and $D=a-b$. Since $S\mid-4$, $S$ is a unit times $(1+i)^j$ for $0\le j\le4$. Also $S^3\equiv-4\pmod{3}$. Cubing is injective in the field $G/(3)$ of order nine, so $S\equiv-1\pmod3$. Among the divisors just listed only $-4,2,-1$ satisfy this congruence. Expanding $4(a^3+b^3)=S^3+3SD^2$ gives
+\[
+\begin{array}{c|rrr}
+ S&-4&2&-1\\ \hline
+ D^2=(-16-S^3)/(3S)&-4&-4&5
+\end{array}
+\]
+
+The middle column gives $1+i,1-i$, both divisible by $1+i$. The last is impossible since $(m+ni)^2=5$ would give $mn=0$ and $m^2-n^2=5$. The first gives $(-4+2i)/2$ and $(-4-2i)/2$ in either order, as claimed.\proofdone
+
+\section{Which larger signatures must be excluded?}\label{sec:4}
+
+\begin{lemma}\label{lem:large} No element of $\mathcal S$ has all exponents in $\mathcal D$ and largest exponent at least 5.\end{lemma}
+
+Use the ordering in Section~\ref{sec:2}. In the table $p,q,r$ are primes at least 5, in nondecreasing order when they occur together. Equal exponents are allowed. Numbers follow the order of the 39 propositions in \src{GBSpec.lean}. The last column records the subdivision of each exclusion.
 \begin{center}\small
 \begin{tabular}{@{}cll@{}}
 \toprule
@@ -131,28 +219,31 @@ No.&Signature&Cases\\
 \bottomrule
 \end{tabular}
 \end{center}
-\subh{Coverage.} If the least exponent is at least 5, use the first row. If it is 4, separate one occurrence from two. If it is 3, the second exponent is $3,4,5,7$ or at least 11. The ordering of the primes exhausts the alternatives. Where an exclusion requires additional bounds, those bounds must first be deduced from the hypothetical solution, as in Section 6.
-\subh{Assembly.} Let $\mathcal P$ be the conjunction of the 39 propositions, and $\mathcal B$ the nonexistence assertion for the ordered equations above, including both positions of the fourth powers. The formal argument is
-\[
- \underbrace{\texttt{VerifiedInputs}}_{\texttt{inputs}}
- \ \land\ \mathcal P
- \ \xRightarrow{\ \texttt{combine}\ }\ \mathcal B
- \ \xRightarrow{\ \texttt{sufficesForAll}\ }\ \text{classification (2)}.
-\]
-\src{GBResources.lean} proves each field of \src{VerifiedInputs}. The first implication is in \src{GBBranches.lean}. The second, in \src{GBOrder.lean}, uses Lemma 2 and the small signatures. Sections 5--8 develop representative arguments. Section 9 identifies the proofs supplying all of $\mathcal P$.
+\subh{Coverage.} If the least exponent is at least 5, use the first row. If it is 4, separate one occurrence from two. If it is 3, the second exponent is $3,4,5,7$ or at least 11. The ordering of the primes exhausts the alternatives. Where an exclusion requires additional bounds, those bounds must first be deduced from the hypothetical solution, as in Section~\ref{sec:6}.
 
+\subh{From cases to a proof.}
 
-\parth{5.1}{Factorization, height bounds and sieves}
+The table does two jobs. Its rows account for every position of a fourth power allowed by the sign argument. Within a row, each numerical restriction has to follow from the equation. For example, a bound for $N(c)$ separates cases 20 and 21. A bound for the larger of two power norms separates cases 28--30. We work out the latter split in \secref{6}.
+
+Write $\mathcal P$ for the conjunction of the 39 statements in Appendix~\ref{sec:B}. The lemmas in \src{GBResources.lean} \cite{project,goldbach} establish the auxiliary bounds and reductions. Using them, \src{combine} in \src{GBBranches.lean} turns $\mathcal P$ into the exclusion of the ordered equations. The sign argument then gives Lemma~\ref{lem:large}. We explain representative cases in the next four sections and identify the proof of the full conjunction in \secref{9}.
+
+\section{From height bounds to congruence tests}\label{sec:5}
+
+A bound for a power norm serves two purposes. If $N(c)^r<2^M$, then $2^r\le N(c)^r$ forces $r<M$. For a fixed $r$, the same bound puts $c$ in a disk of radius $2^{M/(2r)}$. Factorization often gives much smaller disks for auxiliary variables. Congruences can then rule out many points at once. The analytic input is the absolute spectral height inequality \cite[Thm.~2.1]{spectral}. The Lean proofs \cite{openai,goldbach,project} specialize it to the individual equations.
+
+\clearpage
+\subsection{Fifth powers and a modular sieve}
+
 \subh{Two fifth powers.} Consider case 1, $a^5+b^5=c^r$. The spectral estimates used by \src{FiveFivePrime} bound all three power norms by $2^{152}$, strictly. With $S=a+b$ and $P=ab$,
 \[
  c^r=SF,\qquad F=S^4-5PS^2+5P^2 .
 \]
 Since $(S,P)=1$, a prime common to $S,F$ lies above 5. For $\lambda\mid5$ dividing $S$, the last term of $F$ has valuation one, while the first two have valuation at least three. Since $5=(2+i)(2-i)$ and odd powers permute the units, unique factorization gives
-\begin{equation}
+\begin{equation}\label{eq:5}
  S=d^{r-1}w^r,\qquad F=d\,y^r,\qquad d\in\{1,2+i,2-i,5\}.
 \end{equation}
-The triangle inequality gives $N(S)\le4\max(N(a),N(b))<2^{33}$. If $r\ge7$, then $N(w)^7<2^{33}$, so both coordinates of $w$ have absolute value at most 5. For the remaining triples $(d,w,r)$ the modular tests in \src{Twin.large} force $F=S^4$, whence $P=S^2$. This contradicts $(S,P)=1$ since $P$ is a nonunit. For $r=5$ apply (5) to each pair from $a,b,-c$. Their three sums recover twice each base. The finite exclusion uses \src{TwinTriTable} and \src{TwinCheck}.
-\subh{A cube and two large prime powers.} In case 18 let $a^3+b^m=c^n$ with primes $m,n\ge11$. Interchanging the powers and negating $a$ allows $U=N(b)^m\le V=N(c)^n$. The theorem \src{bound} in \src{JoinedCase18.lean} combines the collinear reduction to integer results with two spectral estimates in the noncollinear case. It gives
+The triangle inequality gives $N(S)\le4\max(N(a),N(b))<2^{33}$. If $r\ge7$, then $N(w)^7<2^{33}$, so both coordinates of $w$ have absolute value at most 5. For the remaining triples $(d,w,r)$ the modular tests in \src{Twin.large} force $F=S^4$, whence $P=S^2$. This contradicts $(S,P)=1$ since $P$ is a nonunit. For $r=5$ apply \eqref{eq:5} to each pair from $a,b,-c$. Their three sums recover twice each base. The finite exclusion uses \src{TwinTriTable} and \src{TwinCheck}.
+\subh{A cube and two large prime powers.} In case 18 let $a^3+b^m=c^n$ with primes $m,n\ge11$. Interchanging the powers and negating $a$ allows $U=N(b)^m\le V=N(c)^n$. The theorem \src{bound} in \src{JoinedCase18.lean} combines the collinear reduction to integer results \cite{beal,openai} with two spectral estimates in the noncollinear case. It gives
 \[
  U<2^{82},\qquad V<2^{135},\qquad m<82,\quad n<135.
 \]
@@ -160,11 +251,17 @@ For any $e$ with $e^2\equiv-1\pmod\ell$, the map $\phi_e(s+ti)=s+et\bmod\ell$ is
 \[
  \phi_e(c)^n-\phi_e(b)^m\in\{t^3:t\in\Z/\ell\Z\}.
 \]
-For instance, modulo 13 one can use $e=5$, and the cubes are $0,1,5,8,12$. The combined projections in \src{CubeLargePair} leave only pairs with identical bases. A nonunit cannot be coprime to itself. Each test is necessary for an actual solution, so intersecting the tests preserves every solution.
 
-\begingroup\linespread{1.065}\selectfont
-\parth{5.2}{Two cubes and an odd prime power}
-Let $a^3+b^3=c^r$. For $r=5$, case 11 uses the degree-five and quadratic field calculations of \src{CubesFive}. We describe the passage from factorization to finite tests for cases 12--15.
+For example, take $\ell=13$ and $e=5$. The cubes modulo 13 are $0,1,5,8,12$. If $m=n=11$ and the projected bases are $2,3$ in that order, then
+\[
+ 3^{11}-2^{11}\equiv 3^{-1}-2^{-1}\equiv9-7=2\pmod{13}.
+\]
+Thus one test excludes this entire pair of residue classes. The combined tests in \src{CubeLargePair} leave only pairs with identical bases. No nonunit can be coprime to itself.
+
+\clearpage
+\subsection{Two cubes and an odd prime power}
+
+Let $a^3+b^3=c^r$. For $r=5$, case 11 uses the degree-five and quadratic field calculations of \src{CubesFive}. We describe the passage from factorization to finite tests for cases 12--15, contributed by \texttt{@rtchou67} \cite{goldbach}.
 \subh{Separating the factors.} Put $S=a+b$ and $F=a^2-ab+b^2=S^2-3ab$. By primitivity any prime common to $S,F$ is associated to 3. If $3\mid S$, then $3\nmid ab$, so 3 divides $F$ exactly once. Put $k=[3\mid S]$ and transfer $3^k$ from $F$ to $S$. The resulting factors are coprime with product an $r$th power. Thus there are coprime $d,e\in G$ such that
 \[
  3^k S=d^r,\qquad F=3^k e^r,\qquad (de)^r=c^r.
@@ -187,23 +284,35 @@ $\ge17$&$0,1$&170&316&\texttt{CubesLarge}\\
 \bottomrule
 \end{tabular}
 \end{center}
-For the last row put $H=\max\{\tfrac12\log N(d)^r-\tfrac32 k\log 3,\tfrac14\log N(e)^r\}$. The global estimate derived from \src{Spectral.inequality}, together with local bounds [2,3], gives
+
+To see how the exponents in the last row arise, set
+\[
+ H=\max\left\{\tfrac r2\log N(d)-\tfrac{3k}{2}\log 3,\ \tfrac r4\log N(e)\right\}.
+\]
+The global estimate from \src{Spectral.inequality} and the local estimates \cite{openai,goldbach} give
 \[
  0.4576H-\log 2-\tfrac12\log 3
  \le \max\{9,\log 2+(\log 2+H)/3\}+4.39.
 \]
-At $H=79\log 2$ the left side is strictly larger and its slope exceeds both slopes on the right. Thus $H<79\log 2$, giving the last row. For $r\ge316$ both norms would be 1, contrary to $N(c)\ge2$. Only $17\le r<316$ remains in that row. Within each range the corresponding \src{sieve} excludes solutions using the square condition and the factorization constraints.
 
-\par\endgroup
-\parth{6}{Mixed fourth and fifth powers}
+At $H=79\log2$ the left side is already larger. Its slope $0.4576$ exceeds both $0$ and $1/3$, so the inequality forces $H<79\log2$. Substitution gives
+\[
+ N(d)^r<2^{158}3^{3k}\le 27\cdot2^{158}<2^{170},\qquad N(e)^r<2^{316}.
+\]
+If $r\ge316$, both norms are $1$, which would give $N(c)=1$. For the remaining primes $17\le r<316$ the lemma \src{sieve} in \src{CubesLarge} uses the square condition together with the factorization constraints. The earlier rows use their respective sieves.
+
+\clearpage
+\section{A cube with a fourth or fifth power}\label{sec:6}
+
 \subh{Fourth powers.} For $a^3+b^4=c^r$ with $r\ge7$ prime, \src{master\_bound} in \src{QSevenFinish} gives
-\begin{equation}
+\begin{equation}\label{eq:6}
  N(b)^4<2^{202},\qquad 2^r\le N(c)^r<2^{194}.
 \end{equation}
-Hence $r<194$. For $r=7$ the split is $N(c)\le31238$ versus $N(c)>31238$. Separate exclusions handle $11,13,17,19$. The remaining primes satisfy $23\le r<194$ and fall under \src{QuarticTail}. Section 7 treats 5.
+Hence $r<194$. For $r=7$ the split is $N(c)\le31238$ versus $N(c)>31238$. Separate exclusions handle $11,13,17,19$. The remaining primes satisfy $23\le r<194$ and fall under \src{QuarticTail}. Section~\ref{sec:7} treats 5.
 \subh{Fifth powers.} Let $a^3+b^5=c^r$. For $r=5$, \src{CubeFiveFive} factors $c^5-b^5$ and separates the primes above 5. Up to conjugation the curves are $Y^2=X^3+k$ for $k=2000,80,240-320i$. After a 3-isogeny descent and recovery, the extra square condition leaves only $X=20,-8\pm4i$. Each forces one base to divide another, contrary to primitivity.
+
 For $r\ge7$ the change $(a,b,c)\mapsto(\ee^{3r}a,\ee^r b,\ee c)$ multiplies each term by $\ee^r$. With conjugation it gives $0\le\Im c\le\Re c$. Put $B=N(b)$, $C=N(c)$, $M_r=\max(B^5,C^r)$. If $M_r\le 2^k$, use the low-region theorem. For $M_r>2^k$, \src{FifthBox} gives one of the two pairs of upper bounds below.
-\begin{center}\small
+\begin{center}\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}ccrrr@{}}
 \toprule
 $r$&$k$&Inner $(B,C)$&Gap $(B,C)$&Extra gap condition\\
@@ -214,38 +323,53 @@ $r$&$k$&Inner $(B,C)$&Gap $(B,C)$&Extra gap condition\\
 \bottomrule
 \end{tabular}
 \end{center}
-Both coordinate bounds are inclusive. In the second region for $r=7$, if $B\le1\,825\,676$ then the first region also applies. Otherwise the strict lower bound in case 30 holds.
-\subh{The tail.} For $r\ge17$ we have $B\le177\,101\,353$ and $C^r<2^{133}$, so $r<133$. Since $227^{17}>2^{133}$ and $128^{19}=2^{133}$, the bounds on $C$ for 17 and 19 are 226 and 127. Both cases also use \src{SplitFive}. If $e^2\equiv-1\pmod{25}$ and $5\mid\phi_e(a)$, then $\phi_e(c)^4\equiv1\pmod{25}$, and likewise with $a,c$ interchanged. The remaining primes are excluded by \src{QuinticTail}.
 
+Each pair gives inclusive upper bounds. Consider $r=7$ to see why the three cases suffice. Case 28 covers $M_7\le2^{85}$. Above that threshold, case 29 covers the inner region. In the gap region $C\le215\,045<524\,287$. Thus if $B\le1\,825\,676$ the inner bounds still apply. Otherwise $B>1\,825\,676$, exactly the extra lower bound required by case 30. No boundary point is lost.
 
-\parth{7}{Klein forms for signature (3,4,5)}
-\subh{Proposition 5 (\src{KleinFull}).} For pairwise coprime $a,b,c\in G$ of norms at least 2, one has $a^3+b^4\ne c^5$. This section and the next follow [4].
+\subh{Primes beyond 13.} For $r\ge17$ we have $B\le177\,101\,353$ and $C^r<2^{133}$, so $r<133$. Since $227^{17}>2^{133}$ and $128^{19}=2^{133}$, the bounds on $C$ for 17 and 19 are 226 and 127. Both cases also use \src{SplitFive} by \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/6472cbae9718f3576735437b346d85bfd44b979a}{\texttt{@serp1936}} \cite{goldbach}. If $e^2\equiv-1\pmod{25}$ and $5\mid\phi_e(a)$, then $\phi_e(c)^4\equiv1\pmod{25}$, and likewise with $a,c$ interchanged. The remaining primes are excluded by \src{QuinticTail}.
+
+\clearpage
+\section{Klein forms for the signature (3,4,5)}\label{sec:7}
+
+\begin{proposition}\label{prop:klein}
+For pairwise coprime $a,b,c\in G$ of norms at least two, $a^3+b^4\ne c^5$.
+\end{proposition}
+Setting $(X,Y,Z)=(b^2,a,-c)$ gives $X^2+Y^3+Z^5=0$. For the icosahedral construction see \cite[p.~538]{dg}, and for the primitive integer parametrization see Edwards \cite{edwards}. Here the variables lie in $G$ and we must recover a square $X$. Sections~7 and 8 follow the proof by \texttt{@rtchou67} in \src{KleinFull} \cite{klein}.
+
 \subh{From height to a short vector.} Suppose equality holds. Write $U=N(b)^4$ and $V=N(c)^5$. The theorem \src{GKlein.height} gives $U,V<2^{192}$. It treats $b^4/c^5$ negative rational separately, when $|a|^3=|b|^4+|c|^5$. Otherwise a ratio of the larger power norm to the smaller of at least $(4/3)^4$ permits a logarithmic gap estimate. A joint estimate covers the remaining range.
 Write the equation as $(-c)^5+a^3+(b^2)^2=0$. The forms $Z,Y,X$ on $\C^2$ in \src{Symbols.lean} have degrees $12,20,30$, respectively. For example,
 \[
  Z(u,v)=-1728(u^{11}v+11u^6v^6-uv^{11}).
 \]
 They satisfy $Z^5+Y^3+X^2=0$. Representing a prescribed triple requires a lifting theorem in addition to this identity. The lemma \src{integral\_lift\_plus} gives columns $R,U_0$ with
-\begin{equation}
+\begin{equation}\label{eq:7}
  \det(R,U_0)=1,\qquad (Z(R),Y(R),X(R))=(-c,a,b^2).
 \end{equation}
 Put $L(u,v)=|u|^2+|v|^2$. By \src{origBound}, $L(R)\le5$. The local condition in \src{Pi.select} and the lemma \src{shortColumn} give $s,t,p,q\in G$, $sq-tp=1$, and $\eta^2=e\in\{1,1+i\}$ such that
 \[
  P=\eta^{-1}(sR+tU_0),\qquad Q=\eta(pR+qU_0),\qquad L(P)\le11/10.
 \]
-Then $\det(P,Q)=1$. Inverting gives $\eta R=mP+nQ$ with $m=qe$, $n=-t$. The determinant estimate yields
+Here the two scale factors cancel in the determinant, so $\det(P,Q)=1$. Inverting gives $\eta R=mP+nQ$ with $m=qe$, $n=-t$. The determinant estimate yields
 \[
  N(n)=|\det(P,\eta R)|^2\le L(P)|\eta|^2 L(R)
  \le (11/10)\sqrt2\cdot5<8 .
 \]
+
+The change of basis ensures that $n$ is now a Gaussian integer in a disk of radius $\sqrt7$. The bound on $P$ also controls the values of the forms, since a form of degree $2d$ scales in absolute value as $L^d$ along each ray.
+
 \subh{Reduced bounds.} If $Z(P)=0$, \src{CZero.close} excludes the degenerate case. Otherwise \src{normalize} adjusts directions, retaining $N(n)\le7$ and $1\le N(e)\le2$. Write $Z(P)=-z_0$, $Y(P)=-x_0$, $X(P)=y_0$ with $x_0,y_0,z_0\in G$ and $z_0$ in the closed first quadrant. The angular estimates give
-\begin{equation}
+\begin{equation}\label{eq:8}
  y_0^2=x_0^3+z_0^5,\quad 0<|z_0|\le321L(P)^6\le570,\quad
  |x_0|\le24000L(P)^{10}\le63000.
 \end{equation}
+The transformation has replaced the large bounds on $N(b)^4,N(c)^5$ by a small set of possible coefficients $n$ and two explicit disks for $z_0,x_0$. The next step makes use of the arithmetic relation between these two points.
 
-\parth{8}{Binary cubics and finite exclusion}
-\subh{Cubic reduction.} Equation (8) itself has solutions. We must decide which can recover an original column $R$ with all its constraints. For $f=(A,B,D,E)\in G^4$ use the normalization in \src{Cubics.lean},
+\clearpage
+\section{Which short vectors can come from a solution?}\label{sec:8}
+
+The equation $y_0^2=x_0^3+z_0^5$ has small solutions, for example $(x_0,y_0,z_0)=(0,1,1)$. A search that ended with this equation could not prove Proposition~\ref{prop:klein}. We must preserve the constraints from the lift. For instance, if $1+i$ divides both $z_0$ and $x_0$, then $(1+i)^6\mid z_0$ and $(1+i)^{10}\mid x_0$.
+
+\subh{Cubic reduction.} For $f=(A,B,D,E)\in G^4$ use the normalization in \src{Cubics.lean},
 \[
 \begin{aligned}
  V_f(l,h)&=Al^3+3Bl^2h+3Dlh^2+Eh^3,\\
@@ -254,7 +378,7 @@ Then $\det(P,Q)=1$. Inverting gives $\eta R=mP+nQ$ with $m=qe$, $n=-t$. The dete
 \end{aligned}
 \]
 By \src{GKlein.Cub.classify}, each solution gives a normalized $f$ and $l,h\in G$ with
-\begin{equation}
+\begin{equation}\label{eq:9}
  \Delta_f=4z_0,\qquad V_f(l,h)=z_0^2,\qquad H_f(l,h)=x_0 .
 \end{equation}
 Reduction also gives $N(B^2-AD)^2\le4N(z_0)$ and $N(A)^4\le1024N(z_0)$. Thus $N(B^2-AD)\le1140$. The proof retains content information. For a Gaussian prime $\lambda$, if $\lambda^{3j}\mid z_0^2$ and $\lambda^{2j}\mid x_0$, then $\lambda^j$ divides both $l$ and $h$.
@@ -263,46 +387,45 @@ Reduction also gives $N(B^2-AD)^2\le4N(z_0)$ and $N(A)^4\le1024N(z_0)$. Thus $N(
  \operatorname{Span}(a,b)\ \Longleftrightarrow\
  \forall j\in\mathbb N,\quad a\le j<b\ \Longrightarrow\ P_j.
 \]
-By \src{Rows.join}, adjacent intervals combine. Combining 3,466 intervals from 82 files gives $\operatorname{Span}(0,1\,069\,200)$ in \src{Assemble.lean}. The index here labels groups of candidates.
-\subh{Recovery and contradiction.} By $\eta R=mP+nQ$ and homogeneity, the recovered values are $z'=-e^6c$ and $y'=e^{10}a$. The residual must satisfy
+
+To join two intervals $[a,b)$ and $[b,c)$, test whether $j<b$. In the first case the left certificate proves $P_j$, and in the second the right certificate does. This is the content of \src{Rows.join}. In \src{Assemble.lean}, 3,466 intervals proved across 82 files combine to give $\operatorname{Span}(0,1\,069\,200)$. The index counts groups of candidates. The theorem \src{Candidates.complete} is what ensures that every relevant cubic with $A\ne0$ occurs in a group.
+
+\subh{Recovery and contradiction.} As a check on the scaling, $Z$ has degree 12, so $Z(\eta R)=\eta^{12}Z(R)=-e^6c$. Likewise $Y$ has degree 20. Hence evaluating at $mP+nQ=\eta R$ gives $z'=-e^6c$ and $y'=e^{10}a$. The residual must satisfy
 \[
  -\big((z')^5+(y')^3\big)=e^{30}b^4.
 \]
-The lemma \src{Finish.sound} gives necessary finite tests for this condition and the norms. The theorem \src{Book.accepted} verifies the exclusions for the table, and \src{Book.close} derives a contradiction. This proves Proposition 5.\proofdone
+The lemma \src{Finish.sound} gives necessary finite tests for this condition and the norms. The theorem \src{Book.accepted} verifies the exclusions for the table, and \src{Book.close} derives a contradiction. This proves Proposition~\ref{prop:klein}.\proofdone
 
+\clearpage
+\section{Completion of the proof}\label{sec:9}
 
-\parth{9}{Global proof and uniqueness}
-\subh{Completion of Lemma 4.} Write $K$ for Proposition 5 and $\mathcal R$ for \src{Remaining16}. Successive substitutions of proved cases yield $\mathcal R\Leftrightarrow\mathcal P$ in \src{cases16}. The following are all the fields of $\mathcal R$, numbered as in Section 4.
-\begin{center}\small
-\begin{tabular}{@{}rl@{\qquad}rl@{}}
-\toprule
-8&\texttt{FourFiveSeven}&19&\texttt{KleinFull}\\
-9&\texttt{FourFiveLarge}&20&\texttt{QuarticSevenLow}\\
-10&\texttt{FourPrimePair}&21&\texttt{QuarticSevenHigh}\\
-12&\texttt{CubesSeven}&24&\texttt{QuarticSeventeen}\\
-13&\texttt{CubesEleven}&25&\texttt{QuarticNineteen}\\
-14&\texttt{CubesThirteen}&26&\texttt{QuarticTail}\\
-15&\texttt{CubesLarge}&29&\texttt{QuinticSevenInner}\\
-17&\texttt{CubeSevenLarge}&30&\texttt{QuinticSevenGap}\\
-\bottomrule
-\end{tabular}
-\end{center}
-In \src{GaussCases16\_Full.lean}, the theorem \src{complete} combines $K$ with the other 15 imported theorems to construct $\mathcal R$. Thus Proposition 5 supplies $\mathcal R$ and hence $\mathcal P$. Applying \src{combine} as in Section 4 gives $\mathcal B$. The ordering argument proves Lemma 4.\proofdone
-\subh{Proof of Theorem 1.} Reduce a primitive solution by Lemma 2. Lemma 4 excludes every reduced signature containing an exponent greater than 4. Moving the cube as in (3) when necessary, Section 3 leaves precisely (2), and the prime-norm argument of Lemma 2 shows that all original exponents were unchanged. Conversely,
+Two questions of completeness enter the argument. Given three exponents, does one of the case theorems apply? And when a case theorem uses a finite computation, does it test every candidate that could arise? Section~\ref{sec:4} answers the first question. The cubic reduction and the joining of intervals in Section~\ref{sec:8} illustrate how the second is settled.
+
+\subh{Proof of Lemma~\ref{lem:large}.} The numbers in the table of \secref{4} count statements. A single statement may cover infinitely many exponents. Of the 39 statements, 23 enter through successive extensions of the case list. The 16 in bold in Appendix~\ref{sec:B} form the conjunction $\mathcal R$ called \src{Remaining16}. The theorem \src{cases16} proves $\mathcal R\Leftrightarrow\mathcal P$.
+
+In \src{GaussCases16\_Full.lean}, \src{complete} combines the 15 other proofs \cite{goldbach} with Proposition~\ref{prop:klein} (case 19). This constructs $\mathcal R$, hence $\mathcal P$. The coverage argument in \secref{4} gives the required exclusion.\proofdone
+
+\subh{Proof of Theorem~\ref{th:main}.} Reduce a primitive solution by Lemma~\ref{lem:reduction}. Lemma~\ref{lem:large} excludes every reduced signature containing an exponent greater than 4. By Section~\ref{sec:3}, only two cubes and a fourth power remain. Put the fourth power on the right using \eqref{eq:3}. Proposition~\ref{prop:small} gives the first family in \eqref{eq:2}. Undoing the moves recovers the other two. The prime norms force the original exponents to be unchanged. Conversely,
 \[
  u^3=-2+11i,\quad v^3=-2-11i,\quad w^4=-4\quad(w\in W).
 \]
 The base norms $5,5,2$ rule out a common prime. Swapping the summands and multiplying the fourth root by units give the first family. Moving the cube gives the second, and swapping again gives the third. Each move preserves membership in $\mathcal S$, and every solution is equivalent to $(u,v,1+i\,;3,3,4)$.\proofdone
-\subh{Corollary 6.} There are three positions for the fourth power, two orders of the cube bases and four fourth roots. The signatures distinguish the families, and the coordinates recover the parameters within each. Hence
+
+\needspace{6\baselineskip}
+\begin{corollary}\label{cor:count} There are three positions for the fourth power, two orders of the cube bases and four fourth roots. The signatures distinguish the families, and the coordinates recover the parameters within each. Hence
 \[
  |\mathcal S|=3\cdot2\cdot4=24,\qquad |\mathcal S/{\sim}|=1 .
 \]
-In particular $\max(N(a)^x,N(b)^y,N(c)^z)=125$ for every solution. This sharp bound is a consequence of the classification.
+In particular $\max(N(a)^x,N(b)^y,N(c)^z)=125$ for every solution. The value follows directly from $5^3=125$ and $2^4=16$.\end{corollary}
 
-\linespread{1.10}\selectfont
-\parth{A}{All ordered solutions}
-The file \src{audit/ordered-solutions.tsv} lists the solutions in this order. The last column gives $(N(a)^x,N(b)^y,N(c)^z)$. Each sextuple is read as $(a,b,c\,;x,y,z)$.
-\begin{center}
+\subh{Why conjugation does not double the count.} Complex conjugation exchanges $u$ and $v$, and $\overline{1+i}=1-i=-i(1+i)$. On the first family its effect can therefore be achieved by interchanging the cubes and multiplying the fourth root by a suitable unit. On the other two families, first move the fourth power to the right. Thus the conjugate of every entry is already present in the orbit.
+
+\clearpage\appendix
+
+\section{The 24 ordered solutions}\label{sec:A}
+
+The file \src{audit/ordered-solutions.tsv} lists the solutions in this order. The last column gives $(N(a)^x,N(b)^y,N(c)^z)$. Read each sextuple as $(a,b,c\,;x,y,z)$.
+\begin{center}\small
 \renewcommand{\arraystretch}{1.10}
 \begin{tabular}{@{}rccccc@{}}
 \toprule
@@ -338,69 +461,130 @@ No.&$(x,y,z)$&$a$&$b$&$c$&Power norms\\
 \end{tabular}
 \end{center}
 For example, row 9 comes from row 5 by moving the cube of $-2+i$ and negating its base. Thus $(2-i)^3+(-1-i)^4=(-2-i)^3$. Swapping the summands gives row 17.
-\par This table reorders the Lean list by signature. The theorem \src{GaussianBeal.Final.exactList} proves that the list has 24 distinct entries and that membership is equivalent to being a primitive solution of (1).
+\par The table groups the entries by signature. In Lean, \src{GaussianBeal.Final.exactList} proves that all 24 entries are distinct and that a sextuple belongs to the list exactly when it is a primitive solution of \eqref{eq:1}.
 
-\parth{B}{Index of the Lean propositions}
-The 39 propositions in \src{GaussianBeal.Crowd.Packet} follow the numbering in Section 4. Bold numbers mark the 16 cases in Section 9. Line numbers refer to
+\clearpage
+
+\section{Index of the 39 exclusions}\label{sec:B}
+
+The 39 propositions in \src{GaussianBeal.Crowd.Packet} follow the numbering in Section~\ref{sec:4}. Bold numbers mark the 16 cases in Section~\ref{sec:9}. Line numbers refer to
 \begin{center}\src{src/GBSpec.lean}\end{center}
-\begin{center}\small
+\begin{center}\small\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.14}
 \begin{tabular}{@{}rlr@{\qquad}rlr@{}}
 \toprule
 No.&Proposition&Line&No.&Proposition&Line\\
 \midrule
-1&\texttt{FiveFivePrime}&10&\textbf{21}&\texttt{QuarticSevenHigh}&224\\
-2&\texttt{FiveSevenPrime}&21&22&\texttt{QuarticEleven}&237\\
-3&\texttt{FiveLargePair}&32&23&\texttt{QuarticThirteen}&249\\
-4&\texttt{LargePrimeTriple}&43&\textbf{24}&\texttt{QuarticSeventeen}&261\\
-5&\texttt{FourthSum}&54&\textbf{25}&\texttt{QuarticNineteen}&273\\
-6&\texttt{FourthDifference}&65&\textbf{26}&\texttt{QuarticTail}&285\\
-7&\texttt{FourFiveFive}&76&27&\texttt{CubeFiveFive}&299\\
-\textbf{8}&\texttt{FourFiveSeven}&86&28&\texttt{QuinticSevenLow}&309\\
-\textbf{9}&\texttt{FourFiveLarge}&96&\textbf{29}&\texttt{QuinticSevenInner}&321\\
-\textbf{10}&\texttt{FourPrimePair}&107&\textbf{30}&\texttt{QuinticSevenGap}&335\\
-11&\texttt{CubesFive}&118&31&\texttt{QuinticElevenLow}&351\\
-\textbf{12}&\texttt{CubesSeven}&128&32&\texttt{QuinticElevenInner}&363\\
-\textbf{13}&\texttt{CubesEleven}&138&33&\texttt{QuinticElevenGap}&377\\
-\textbf{14}&\texttt{CubesThirteen}&148&34&\texttt{QuinticThirteenLow}&392\\
-\textbf{15}&\texttt{CubesLarge}&158&35&\texttt{QuinticThirteenInner}&404\\
-16&\texttt{CubeSevenSeven}&169&36&\texttt{QuinticThirteenGap}&418\\
-\textbf{17}&\texttt{CubeSevenLarge}&179&37&\texttt{ResidualSeventeen}&433\\
-18&\texttt{CubeLargePair}&190&38&\texttt{ResidualNineteen}&449\\
-\textbf{19}&\texttt{KleinFull}&201&39&\texttt{QuinticTail}&465\\
-\textbf{20}&\texttt{QuarticSevenLow}&211&&&\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/068cfd76f438d53229c9b92b9315f870c8984974}{1}&\texttt{FiveFivePrime}&10&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/182d324ea55b9234767832b4e87dda6812abea74}{\textbf{21}}&\texttt{QuarticSevenHigh}&224\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/d2fcfd4dcef48e5434137f730c2bdea0f58f6c12}{2}&\texttt{FiveSevenPrime}&21&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/ceb6aa65f7262fc54bae11f3ee983cab15a73ed4}{22}&\texttt{QuarticEleven}&237\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/e7c39135b587b9cf1f7a5ab18481a999169a4dff}{3}&\texttt{FiveLargePair}&32&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/7295871d51d848e614f11640655e8eb8828f0984}{23}&\texttt{QuarticThirteen}&249\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/7fa8d30b65be50161e62a73cdafe7afb78a2dc9c}{4}&\texttt{LargePrimeTriple}&43&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/39871730209ce0c0a9f0f81ee01b0857d5aac72d}{\textbf{24}}&\texttt{QuarticSeventeen}&261\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/9d325e8a4be8364b182c108ebf02c613988edae9}{5}&\texttt{FourthSum}&54&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/93aa8a2850b2b2d94fa019321f7b156f8ff503d4}{\textbf{25}}&\texttt{QuarticNineteen}&273\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/48af5ac988aabe10699c187cff257089cd394280}{6}&\texttt{FourthDifference}&65&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/4e203a4170efb505c17a9a9c648c50843e27b251}{\textbf{26}}&\texttt{QuarticTail}&285\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/85eb1c072dea6eba06ed350f08d5e8976bacabe7}{7}&\texttt{FourFiveFive}&76&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/28b1a823be6d9c665cd5e0425e0c12249a194100}{27}&\texttt{CubeFiveFive}&299\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/8eb8083be4cffeb6c92f60f1ed47de4d8266b409}{\textbf{8}}&\texttt{FourFiveSeven}&86&28&\texttt{QuinticSevenLow}&309\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/4293a4b752c33b9bfc8d93a7e853d79cba586d73}{\textbf{9}}&\texttt{FourFiveLarge}&96&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/46a68176de9a1cbce909e4faf74c4247be011230}{\textbf{29}}&\texttt{QuinticSevenInner}&321\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/691989dbc148a2f3cb85959637724a3192ff35a2}{\textbf{10}}&\texttt{FourPrimePair}&107&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/86d5b4d94d8dc638323b48789d71557bcc540f88}{\textbf{30}}&\texttt{QuinticSevenGap}&335\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/a9ef6cb101bd5c67f8b203f9c9f1bf4f5a14d031}{11}&\texttt{CubesFive}&118&31&\texttt{QuinticElevenLow}&351\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/676ce1b635c6cce25ca81da72cbd6886c4ee543b}{\textbf{12}}&\texttt{CubesSeven}&128&32&\texttt{QuinticElevenInner}&363\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/043e9be3a995e06ac5fa866b029263990ff625ab}{\textbf{13}}&\texttt{CubesEleven}&138&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/a600f4062f59ecd20d33c5e538513a5f8254ab24}{33}&\texttt{QuinticElevenGap}&377\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/185487ccfaac9df81190ffc072136160447008f2}{\textbf{14}}&\texttt{CubesThirteen}&148&34&\texttt{QuinticThirteenLow}&392\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/b3b3785721c8766cbd4894c36c8365a130d9998e}{\textbf{15}}&\texttt{CubesLarge}&158&35&\texttt{QuinticThirteenInner}&404\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/febdddb963b35b618f1573e114bd03e37b6c1026}{16}&\texttt{CubeSevenSeven}&169&36&\texttt{QuinticThirteenGap}&418\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/aaa900b889d2d20f6a2ee64956f3de17c5083fda}{\textbf{17}}&\texttt{CubeSevenLarge}&179&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/a6d431c9acec15a7001279b95014c6c73ff1fa49}{37}&\texttt{ResidualSeventeen}&433\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/2c1278b7fab05e7a7d74031de73b2a956ec6bd6a}{18}&\texttt{CubeLargePair}&190&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/2f22aeb08fd5a0e9570f79f7f42aec188b18a3e8}{38}&\texttt{ResidualNineteen}&449\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/31495ca4d8d204958b6389e491d05c95d6683c44}{\textbf{19}}&\texttt{KleinFull}&201&39&\texttt{QuinticTail}&465\\
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/a96203be39bc8ecf3ed5e22a0402139fc130a686}{\textbf{20}}&\texttt{QuarticSevenLow}&211&&&\\
 \bottomrule
 \end{tabular}
 \end{center}
-\subh{Reading order.} Compare line 480 with the theorem in Appendix C. The file \src{src/GBBranches.lean} shows how the cases are used. The proof of case 19 is in
+\subh{Case credits.} Each bold number links to the upstream commit \cite{goldbach}. Case 10 is due to \texttt{@itskashira}, case 29 to \texttt{@xli1110}, and the other 14 to \texttt{@rtchou67}, including case 19 \cite{klein}.
+
+The local files for cases 17 and 21 are \src{AJ17.lean} and \src{AJ21.lean}. Links on unbolded numbers lead to public submissions with the same case name for comparison. A shared name alone does not establish reuse or priority.
+\subh{Reading order.} Compare the statement on line 480 with Appendix~\ref{sec:C}. To see how the cases fit together, read \src{src/GBBranches.lean}. Case 19 is proved in
 \begin{center}\src{src/Conjectures/GaussianBeal/KleinFull.lean}\end{center}
 \subh{Direction of proof.} In \src{src/GBRemaining16.lean}, the map \src{extend16} extends the 16 cases to 17. The earlier extension maps then insert the other proved cases to construct the full \src{Packet}.
 
-\parth{C}{Checking the proof and references}
-\subh{Entry point.} The source release [5] uses paths relative to its repository root.
+\clearpage
+
+\section{Checking the formal proof}\label{sec:C}
+
+\subh{Entry point.} The source release \cite{project} uses paths relative to its repository root.
 The theorem beginning on line 10 of \src{HeleniusEndToEnd.lean} quantifies over three Gaussian integers and three natural numbers. Its proof is the following application.
 {\small\begin{verbatim}
 exact GaussianBeal.Crowd.Cases16_Full.classification.mp
   Conjectures.GaussianBeal.KleinFull
 \end{verbatim}
 }
-\src{Conjectures.GaussianBeal.HeleniusUnique} gives the full classification (2). Within \src{GaussianBeal.Final}, \src{oneOrbit} asserts that the quotient has a unique element and \src{exactCount} gives a bijection with \src{Fin 24}. See \src{src/GBOrbit.lean} for the relation.
-\subh{Rechecking.} Install elan, Python 3 and Git. From the repository root run
+The resulting theorem is \src{Conjectures.GaussianBeal.HeleniusUnique}. It gives both directions of \eqref{eq:2}. In the namespace \src{GaussianBeal.Final}, the theorem \src{oneOrbit} gives uniqueness in the quotient, and \src{exactCount} gives a bijection with \src{Fin 24}. The relation is defined in \src{src/GBOrbit.lean}.
+
+\subh{Reproduction.} The submission includes the ordered solutions, case credits and a source manifest. Run \src{python3 anc/check.py} to check the table offline. This checks the 24 examples only. The complete Lean proof is hosted separately at the \href{https://github.com/YouhuaLi/GaussianBeal/tree/3b5bda3d76190f8c8c3c3ddd4258b4dc34751dc5}{pinned GitHub revision} \cite{project}. With Git, elan and Python 3.9 or later installed, run
 {\small\begin{verbatim}
-lake exe cache get
-./verify.sh
+git clone https://github.com/YouhuaLi/GaussianBeal.git
+cd GaussianBeal
+git checkout --detach 3b5bda3d76190f8c8c3c3ddd4258b4dc34751dc5
+./verify.sh --sources
+./verify.sh --cache
 \end{verbatim}
 }
-The script checks the hashes of 2,958 proof modules, the statement, the intervals and the table, then runs \src{lake build}. A new process checks \src{Review.lean} and \src{leanchecker} replays the final module. The six reports may contain only \src{propext}, \src{Classical.choice} and \src{Quot.sound}. The first build uses the Mathlib cache and compiles the project proofs from source.
-\subh{References and credits.} We thank the Goldbach contributors for the individual cases. The adaptations of the spectral estimates and integer results are documented in \src{SOURCES.md}.
-\begingroup\small
-\setlength{\parskip}{3pt}
-\newcommand{\refitem}[2]{\par\hangindent=2em\hangafter=1\makebox[2em][l]{[#1]}#2\par}
-\refitem{1}{E. Pegg Jr., \href{https://mathpuzzle.com/MAA/15-Gaussian\%20Numbers/Gaussians.html}{\emph{The Neglected Gaussian Integers}}. Example by Fred W. Helenius.}
-\refitem{2}{OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal}{\emph{Beal}, Lean sources}, revision \texttt{d8a83e95}.}
-\refitem{3}{Goldbach contributors, \href{https://www.goldbach.tech/problems/gaussian-beal/}{\emph{Gaussian Beal}}. \href{https://github.com/CGandGameEngineLearner/goldbach-proofs}{\texttt{goldbach-proofs}}, \texttt{Conjectures.GaussianBeal}.}
-\refitem{4}{\texttt{@rtchou67}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/31495ca4d8d204958b6389e491d05c95d6683c44}{\texttt{KleinFull}}, revision \texttt{31495ca4d8d2}. \texttt{audit/upstream.json}.}
-\refitem{5}{\texttt{GaussianBeal}, standalone source edition of the formal proof of 28 December 2026. See \texttt{audit/sources.tsv} and \texttt{Review.lean}.}
-\endgroup
-\end{document}
+The first script invocation checks the hashes of 2,958 proof modules, the statement, the intervals and the table offline. The second obtains the Mathlib cache, builds the project from source and checks \src{Review.lean} in a fresh process. The six axiom reports may contain only \src{propext}, \src{Classical.choice} and \src{Quot.sound}. Finally, \src{leanchecker} replays \src{HeleniusEndToEnd} in its imported environment.
 
+\subh{Shared proofs.} The file \src{audit/upstream-sources.tsv} identifies modules shared with five further submissions \cite{goldbach}. The links point to the original commits. Each comparison covers only the listed modules.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Submission & Modules compared & Contributor\\
+\midrule
+\texttt{CubeLargePair}&CrossAway, PairCut, PairJoin, PairMeasure&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/2c1278b7fab05e7a7d74031de73b2a956ec6bd6a}{\texttt{@youhuali}}\\
+\texttt{QuinticElevenGap}&QuinticElevenGap&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/a600f4062f59ecd20d33c5e538513a5f8254ab24}{\texttt{@xli1110}}\\
+\texttt{ResidualNineteen}&Base, FinalStep&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/2f22aeb08fd5a0e9570f79f7f42aec188b18a3e8}{\texttt{@yubosun123}}\\
+\texttt{SeventeenThreeHigh}&Core&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/0aaab395153391c344700f67ae7a2930b72b4702}{\texttt{@384615666}}\\
+\texttt{SplitFive}&SplitFive&\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/6472cbae9718f3576735437b346d85bfd44b979a}{\texttt{@serp1936}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The project uses Lean 4 \cite{lean} and Mathlib \cite{mathlib}. The lockfile \src{lake-manifest.json} fixes the library revisions.
+
+\subh{Credits and preparation.} The formal development draws on the Goldbach contributors' proofs \cite{goldbach}, including the work cited in \cite{klein}, and on results from OpenAI \cite{openai}. The file \src{SOURCES.md} records the sources and adaptations. Generative AI was used to draft and revise the English and Chinese expositions.
+
+\clearpage
+\begingroup\small\raggedright
+\phantomsection\addcontentsline{toc}{section}{\refname}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{5pt}
+\bibitem{pegg} E. Pegg Jr., \href{https://www.mathpuzzle.com/Gaussians.html}{\emph{The Neglected Gaussian Integers}}, Prize Problem. Example credited to Fred W. Helenius.
+
+\bibitem{carn} W. Carnielli, \href{https://www.sa-logic.org/sajl-v2-i2/03-Carnielli-SAJL.pdf\#page=6}{\emph{On Alien Primes, Exotic Number Theory, and Mathematical Pluralism}}, South American Journal of Logic \textbf{2} (2016), no.~2, 187--200, esp.~192.
+
+\bibitem{maul} R. D. Mauldin, \emph{A generalization of Fermat's Last Theorem: the Beal conjecture and prize problem}, Notices Amer. Math. Soc. \textbf{44} (1997), no.~11, 1436--1437.
+
+\bibitem{beal} OpenAI, \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf}{\emph{Beal's conjecture and primes of order three}}, preprint, 14 December 2026.
+
+\bibitem{dg} H. Darmon and A. Granville, \href{https://www.math.mcgill.ca/darmon/pub/Articles/Research/12.Granville/pub12.pdf}{\emph{On the equations $z^m=F(x,y)$ and $Ax^p+By^q=Cz^r$}}, Bull. London Math. Soc. \textbf{27} (1995), 513--543.
+
+\bibitem{lamp} E. Lampakis, \href{https://math.colgate.edu/~integers/i32/i32.pdf}{\emph{In Gaussian integers $X^3+Y^3=Z^3$ has only trivial solutions -- A new approach}}, Integers \textbf{8} (2008), \#A32.
+
+\bibitem{emory} M. Emory, \href{https://math.colgate.edu/~integers/m65/m65.pdf}{\emph{The Diophantine equation $X^4+Y^4=D^2Z^4$ in quadratic fields}}, Integers \textbf{12} (2012), \#A65.
+
+\bibitem{ismail} S. Ismail, K. A. Mohd Atan, D. Sejas-Viscarra and K. S. Yow, \href{https://doi.org/10.21123/bsj.2023.7344}{\emph{Gaussian integer solutions of the Diophantine equation $x^4+y^4=z^3$ for $x\ne y$}}, Baghdad Science Journal \textbf{20} (2023), no.~5, art.~13.
+
+\bibitem{edwards} J. Edwards, \href{https://doi.org/10.1515/crll.2004.043}{\emph{A complete solution to $X^2+Y^3+Z^5=0$}}, J. Reine Angew. Math. \textbf{571} (2004), 213--236.
+
+\bibitem{spectral} OpenAI, \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\emph{Absolute spectral height inequalities on the projective line}}, preprint, 14 December 2026.
+
+\bibitem{openai} OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal}{\emph{Beal}, Lean sources}, \texttt{openai/math}, revision \texttt{d8a83e95f278}.
+
+\bibitem{goldbach} Goldbach contributors, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/31495ca4d8d204958b6389e491d05c95d6683c44/lean/Conjectures/GaussianBeal}{\emph{Gaussian Beal}, Lean case proofs}, \texttt{goldbach-proofs}, snapshot \texttt{31495ca4d8d2}. Individual contributions are linked in Appendices~B and~C.
+
+\bibitem{klein} \texttt{@rtchou67}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/31495ca4d8d204958b6389e491d05c95d6683c44}{\texttt{KleinFull}}, Lean proof for $(3,4,5)$, \texttt{goldbach-proofs}, commit \texttt{31495ca4d8d2}.
+
+\bibitem{project} \href{https://github.com/YouhuaLi/GaussianBeal/tree/3b5bda3d76190f8c8c3c3ddd4258b4dc34751dc5}{\emph{GaussianBeal}}, Lean 4.36.0 source edition of the classification, proof of 28 December 2026, revision \texttt{3b5bda3d7619}. See \texttt{SOURCES.md} and \texttt{Review.lean}.
+
+\bibitem{lean} L. de Moura and S. Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean 4 theorem prover and programming language}}, CADE 28, Lecture Notes in Comput. Sci. \textbf{12699} (2021), 625--635.
+
+\bibitem{mathlib} The mathlib Community, \href{https://doi.org/10.1145/3372885.3373824}{\emph{The Lean mathematical library}}, Proceedings of CPP 2020, ACM, 2020, 367--381.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
